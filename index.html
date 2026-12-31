@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="om">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="GIFT FILMS - Video and photography production">
+  <title>GIFT FILMS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <img src="logo.webp" alt="GIFT FILMS logo" class="logo">
+    <div><h1>GIFT FILMS</h1><p>PRODUCTION & ENTERTAINMENT</p></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">YOUR VISION, OUR PRODUCTION</span>
+      <h2>Welcome to <em>GIFT FILMS</em></h2>
+      <p>Professional video production, photography and creative storytelling.</p>
+      <a class="gold-btn" href="#booking">Book a service</a>
+    </section>
+
+    <section class="section">
+      <h2>Our Services</h2>
+      <div class="cards">
+        <article class="card"><div class="symbol">▶</div><h3>Video Production</h3><p>Music videos, events and cinematic films.</p></article>
+        <article class="card"><div class="symbol">▧</div><h3>Photography</h3><p>Portraits, events and creative photography.</p></article>
+        <article class="card"><div class="symbol">✦</div><h3>Editing</h3><p>Professional editing and color grading.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="booking">
+      <h2>Book a Service</h2>
+      <p class="muted">Guutuu kana guuti; ergaan bilbila kee irratti qophaa'a.</p>
+      <form id="bookingForm">
+        <label>Your name<input id="customerName" required placeholder="Maqaa kee"></label>
+        <label>Phone number<input id="customerPhone" required type="tel" placeholder="Lakkoofsa bilbilaa"></label>
+        <label>Service
+          <select id="service">
+            <option>Music Video</option><option>Event Video</option>
+            <option>Photography</option><option>Video Editing</option><option>Other</option>
+          </select>
+        </label>
+        <label>Details<textarea id="details" rows="3" placeholder="Odeeffannoo dabalataa"></textarea></label>
+        <button class="gold-btn" type="submit">Send booking request</button>
+      </form>
+    </section>
+
+    <section class="section">
+      <h2>Contact GIFT FILMS</h2>
+      <div class="contact">
+        <a href="tel:0910198723">☎ Call: 0910198723</a>
+        <a href="#" id="telegramLink">✈ Telegram (add your link)</a>
+        <a href="#" id="youtubeLink">▶ YouTube (add your channel link)</a>
+      </div>
+      <p class="tiny muted">Telegram fi YouTube linkii kee yeroo argatte bakka isaanii galchuu dandeenya.</p>
+    </section>
+  </main>
+  <footer>© <span id="year"></span> GIFT FILMS. All rights reserved.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
