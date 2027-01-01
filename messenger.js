@@ -1,410 +1,182 @@
 
-/* =====================================
-   GIFT MESSENGER - ACCOUNT SYSTEM
-   ===================================== */
-
-(() => {
-  "use strict";
-
-  if (window.giftMessengerStarted) return;
-  window.giftMessengerStarted = true;
-
-  const SUPABASE_URL =
-    "https://hsngybrkvxllaagxxjzx.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_7DukvmVN0qkees4WlvxaMg_RaBrT7Tg";
-
-  function loadSupabase() {
-    return new Promise((resolve, reject) => {
-      if (window.supabase?.createClient) {
-        resolve();
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.src =
-        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-
-      script.onload = resolve;
-      script.onerror = () =>
-        reject(new Error("Supabase library hin feene."));
-
-      document.head.appendChild(script);
-    });
-  }
-
-  async function startMessenger() {
-    const main = document.querySelector("main");
-
-    if (!main) return;
-
-    const section = document.createElement("section");
-    section.className = "section";
-    section.id = "messenger";
-
-    section.innerHTML = `
-      <div class="messenger-card">
-        <h2>GIFT MESSENGER</h2>
-
-        <p class="muted">
-          Create your account or sign in.
-        </p>
-
-        <div id="messengerStatus" role="status"></div>
-
-        <div id="messengerAuth">
-
-          <div class="messenger-tabs">
-            <button type="button" id="showLogin">
-              Login
-            </button>
-
-            <button type="button" id="showSignup">
-              Sign Up
-            </button>
-          </div>
-
-          <form id="messengerLogin">
-            <h3>Welcome Back</h3>
-
-            <label>Email
-              <input
-                id="loginEmail"
-                type="email"
-                autocomplete="email"
-                required
-                placeholder="Email kee"
-              >
-            </label>
-
-            <label>Password
-              <input
-                id="loginPassword"
-                type="password"
-                autocomplete="current-password"
-                required
-                placeholder="Password kee"
-              >
-            </label>
-
-            <button class="gold-btn" type="submit">
-              Login
-            </button>
-          </form>
-
-          <form id="messengerSignup" hidden>
-            <h3>Create Account</h3>
-
-            <label>Your Name
-              <input
-                id="signupName"
-                maxlength="40"
-                required
-                placeholder="Maqaa kee"
-              >
-            </label>
-
-            <label>Username
-              <input
-                id="signupUsername"
-                maxlength="24"
-                required
-                placeholder="username"
-              >
-            </label>
-
-            <small>
-              Username: qubee xixiqqaa, lakkoofsa
-              fi underscore qofa.
-            </small>
-
-            <label>Email
-              <input
-                id="signupEmail"
-                type="email"
-                autocomplete="email"
-                required
-                placeholder="Email kee"
-              >
-            </label>
-
-            <label>Password
-              <input
-                id="signupPassword"
-                type="password"
-                minlength="8"
-                autocomplete="new-password"
-                required
-                placeholder="Password uumii"
-              >
-            </label>
-
-            <button class="gold-btn" type="submit">
-              Create Account
-            </button>
-          </form>
-        </div>
-
-        <div id="messengerProfile" hidden>
-          <h3>Account kee</h3>
-          <p id="messengerUser"></p>
-
-          <button
-            class="gold-btn"
-            type="button"
-            id="messengerLogout"
-          >
-            Logout
-          </button>
-        </div>
-      </div>
-    `;
-
-    const chatSection = document.getElementById("chat");
-
-    if (chatSection) {
-      main.insertBefore(section, chatSection);
-    } else {
-      main.appendChild(section);
-    }
-
-    const nav = document.querySelector(".main-nav");
-
-    if (nav && !nav.querySelector('[href="#messenger"]')) {
-      const link = document.createElement("a");
-      link.href = "#messenger";
-      link.textContent = "Messenger";
-
-      nav.appendChild(link);
-    }
-
-    const style = document.createElement("style");
-
-    style.textContent = `
-      .messenger-card {
-        max-width: 520px;
-        margin: 25px auto;
-        padding: 22px;
-        border: 1px solid #555;
-        border-radius: 14px;
-        background: #111;
-      }
-
-      .messenger-tabs {
-        display: flex;
-        gap: 10px;
-        margin: 18px 0;
-      }
-
-      .messenger-tabs button {
-        flex: 1;
-        padding: 12px;
-        cursor: pointer;
-      }
-
-      #messengerAuth label {
-        display: block;
-        margin: 14px 0;
-      }
-
-      #messengerAuth input {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-        padding: 12px;
-        margin-top: 7px;
-      }
-
-      #messengerAuth form button {
-        width: 100%;
-        margin-top: 15px;
-      }
-
-      #messengerStatus {
-        margin: 12px 0;
-        overflow-wrap: anywhere;
-      }
-    `;
-
-    document.head.appendChild(style);
-
-    const status = document.getElementById("messengerStatus");
-    const authArea = document.getElementById("messengerAuth");
-    const profileArea = document.getElementById("messengerProfile");
-    const loginForm = document.getElementById("messengerLogin");
-    const signupForm = document.getElementById("messengerSignup");
-
-    function showStatus(message) {
-      status.textContent = message;
-    }
-
-    function showLogin() {
-      loginForm.hidden = false;
-      signupForm.hidden = true;
-      showStatus("");
-    }
-
-    function showSignup() {
-      loginForm.hidden = true;
-      signupForm.hidden = false;
-      showStatus("");
-    }
-
-    document.getElementById("showLogin")
-      .addEventListener("click", showLogin);
-
-    document.getElementById("showSignup")
-      .addEventListener("click", showSignup);
-
-    try {
-      await loadSupabase();
-
-      const client = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
-
-      // SIGN UP
-      signupForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        const name =
-          document.getElementById("signupName").value.trim();
-
-        const username =
-          document.getElementById("signupUsername")
-            .value.trim().toLowerCase();
-
-        const email =
-          document.getElementById("signupEmail").value.trim();
-
-        const password =
-          document.getElementById("signupPassword").value;
-
-        if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-          showStatus(
-            "Username qubee xixiqqaa, lakkoofsa fi _ qofa qabaachuu qaba."
-          );
-          return;
-        }
-
-        showStatus("Account uumamaa jira...");
-
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin +
-              window.location.pathname,
-            data: {
-              username,
-              display_name: name
-            }
-          }
-        });
-
-        if (error) {
-          showStatus("Dogoggora: " + error.message);
-          return;
-        }
-
-        if (data.session) {
-          showStatus("Account kee uumameera!");
-        } else {
-          showStatus(
-            "Account kee uumameera. Email kee ilaali; mirkaneessi."
-          );
-        }
-      });
-
-      // LOGIN
-      loginForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        const email =
-          document.getElementById("loginEmail").value.trim();
-
-        const password =
-          document.getElementById("loginPassword").value;
-
-        showStatus("Seenaa jira...");
-
-        const { error } =
-          await client.auth.signInWithPassword({
-            email,
-            password
-          });
-
-        if (error) {
-          showStatus("Login hin milkoofne: " + error.message);
-          return;
-        }
-
-        showStatus("Baga nagaan dhuftan!");
-      });
-
-      // LOGOUT
-      document.getElementById("messengerLogout")
-        .addEventListener("click", async () => {
-          const { error } = await client.auth.signOut();
-
-          if (error) {
-            showStatus(error.message);
-          }
-        });
-
-      // AUTH STATE
-      client.auth.onAuthStateChange((event, session) => {
-        if (session?.user) {
-          authArea.hidden = true;
-          profileArea.hidden = false;
-
-          const user = session.user;
-
-          document.getElementById("messengerUser")
-            .textContent =
-              (user.user_metadata?.display_name || "User") +
-              "  |  " + user.email;
-
-          showStatus("Account kee active dha.");
-        } else {
-          authArea.hidden = false;
-          profileArea.hidden = true;
-          showStatus("Login ykn Sign Up godhi.");
-        }
-      });
-
-      const { data: sessionData } =
-        await client.auth.getSession();
-
-      if (sessionData.session) {
-        const user = sessionData.session.user;
-
-        authArea.hidden = true;
-        profileArea.hidden = false;
-
-        document.getElementById("messengerUser")
-          .textContent =
-            (user.user_metadata?.display_name || "User") +
-            "  |  " + user.email;
-      }
-
-    } catch (error) {
-      showStatus("Connection error: " + error.message);
-      console.error(error);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      startMessenger,
-      { once: true }
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  addDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBb2M6umORPs8Thmce8EXTJJxLmQZF1M3Q",
+  authDomain: "gift-messenger-ab79c.firebaseapp.com",
+  projectId: "gift-messenger-ab79c",
+  storageBucket: "gift-messenger-ab79c.firebasestorage.app",
+  messagingSenderId: "370028864155",
+  appId: "1:370028864155:web:ff99c8074ae583e784dc3e",
+  measurementId: "G-1VZ0L6E61G"
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let activeChat = null;
+let stopMessages = null;
+
+function showMessenger() {
+  if (document.getElementById("giftMessengerApp")) return;
+
+  const root = document.createElement("section");
+  root.id = "giftMessengerApp";
+  root.style.cssText = "max-width:650px;margin:25px auto;padding:20px;background:#171717;color:white;border-radius:14px;font-family:Arial";
+
+  root.innerHTML = `
+    <h2>GIFT MESSENGER</h2>
+    <p id="gmUser"></p>
+    <button id="gmLogout">Logout</button>
+    <hr>
+    <h3>Find a user by email</h3>
+    <input id="gmSearch" type="email" placeholder="Enter user's email">
+    <button id="gmFind">Find User</button>
+    <p id="gmStatus"></p>
+    <div id="gmChats"></div>
+    <hr>
+    <h3 id="gmChatTitle">Private Chat</h3>
+    <div id="gmMessages" style="height:250px;overflow-y:auto;background:#090909;padding:12px;border-radius:8px"></div>
+    <form id="gmSendForm" style="display:flex;gap:8px;margin-top:12px">
+      <input id="gmMessage" placeholder="Write a message..." required style="flex:1;min-width:0">
+      <button type="submit">Send</button>
+    </form>
+  `;
+
+  document.body.appendChild(root);
+
+  document.getElementById("gmLogout").onclick = () => signOut(auth);
+
+  document.getElementById("gmFind").onclick = findUser;
+  document.getElementById("gmSendForm").onsubmit = sendMessage;
+}
+
+function status(message) {
+  const el = document.getElementById("gmStatus");
+  if (el) el.textContent = message;
+}
+
+async function findUser() {
+  const email = document.getElementById("gmSearch").value.trim().toLowerCase();
+  if (!email) return status("Enter an email address.");
+
+  status("Searching...");
+
+  try {
+    const users = await getDocs(
+      query(collection(db, "users"), where("email", "==", email))
     );
-  } else {
-    startMessenger();
+
+    const match = users.docs.find(item => item.id !== currentUser.uid);
+
+    if (!match) return status("User not found.");
+
+    const otherId = match.id;
+    const chatId = [currentUser.uid, otherId].sort().join("_");
+    const chatRef = doc(db, "chats", chatId);
+    const chatSnap = await getDoc(chatRef);
+
+    if (!chatSnap.exists()) {
+      await setDoc(chatRef, {
+        members: [currentUser.uid, otherId],
+        createdAt: serverTimestamp()
+      });
+    }
+
+    activeChat = chatId;
+    document.getElementById("gmChatTitle").textContent =
+      "Chat with " + email;
+
+    status("Private chat opened.");
+    listenMessages();
+  } catch (error) {
+    status("Error: " + error.message);
   }
+}
 
-})();
+function listenMessages() {
+  if (stopMessages) stopMessages();
 
+  const messages = collection(db, "chats", activeChat, "messages");
+  const messageQuery = query(messages, orderBy("createdAt"));
+
+  stopMessages = onSnapshot(messageQuery, snapshot => {
+    const box = document.getElementById("gmMessages");
+    box.innerHTML = "";
+
+    snapshot.forEach(item => {
+      const data = item.data();
+      const line = document.createElement("p");
+      line.textContent =
+        (data.senderId === currentUser.uid ? "You: " : "Other: ") +
+        data.text;
+      box.appendChild(line);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }, error => status("Message error: " + error.message));
+}
+
+async function sendMessage(event) {
+  event.preventDefault();
+
+  if (!activeChat) return status("Find a user first.");
+
+  const input = document.getElementById("gmMessage");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  try {
+    await addDoc(
+      collection(db, "chats", activeChat, "messages"),
+      {
+        senderId: currentUser.uid,
+        text,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    input.value = "";
+    status("Message sent.");
+  } catch (error) {
+    status("Send error: " + error.message);
+  }
+}
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  if (user) {
+    showMessenger();
+    document.getElementById("gmUser").textContent =
+      "Signed in as " + user.email;
+  } else {
+    const root = document.getElementById("giftMessengerApp");
+    if (root) root.remove();
+    if (stopMessages) stopMessages();
+    stopMessages = null;
+    activeChat = null;
+  }
+});
