@@ -1,103 +1,127 @@
 
-const CHAT_SERVER = "https://gift-films.onrender.com";
+// GIFT FILMS - LIVE CHAT
 
-const chatName = document.getElementById("liveChatName");
-const chatMessage = document.getElementById("liveChatMessage");
-const chatForm = document.getElementById("liveChatForm");
-const messagesBox = document.getElementById("liveMessages");
-const chatStatus = document.getElementById("chatStatus");
+(() => {
+  "use strict";
 
-function setStatus(message) {
-  if (chatStatus) {
-    chatStatus.textContent = message;
+  // Prevent duplicate initialization
+  if (window.__giftFilmsChatStarted) return;
+
+  const CHAT_SERVER = "https://gift-films.onrender.com";
+
+  const chatName = document.getElementById("liveChatName");
+  const chatMessage = document.getElementById("liveChatMessage");
+  const chatForm = document.getElementById("liveChatForm");
+  const messagesBox = document.getElementById("liveMessages");
+  const chatStatus = document.getElementById("chatStatus");
+
+  function setStatus(message) {
+    if (chatStatus) {
+      chatStatus.textContent = message;
+    }
   }
-}
 
-if (chatForm && chatName && chatMessage && messagesBox) {
+  // Check required HTML elements
+  if (!chatForm || !chatName || !chatMessage || !messagesBox) {
+    console.error("GIFT FILMS: Chat HTML elements not found.");
+    return;
+  }
 
-  if (typeof io === "undefined") {
+  // Check Socket.IO client
+  if (typeof window.io === "undefined") {
     setStatus("Socket.IO hin feene. Fuula haaromsi.");
-  } else {
+    console.error("Socket.IO client not loaded.");
+    return;
+  }
 
-    const socket = io(CHAT_SERVER, {
-      transports: ["websocket", "polling"],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 2000,
-      timeout: 20000
-    });
+  window.__giftFilmsChatStarted = true;
 
-    function showMessage(item) {
-      if (!item) return;
+  // Connect to chat server
+  const socket = window.io(CHAT_SERVER, {
+    transports: ["websocket", "polling"],
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 2000,
+    timeout: 20000
+  });
 
-      const row = document.createElement("div");
-      row.style.padding = "9px";
-      row.style.marginBottom = "8px";
-      row.style.borderBottom = "1px solid #777";
+  // Display one message
+  function showMessage(item) {
+    if (!item) return;
 
-      const author = document.createElement("strong");
-      author.textContent = (item.name || "Guest") + ": ";
+    const messageItem = document.createElement("div");
+    messageItem.className = "chat-message";
 
-      const message = document.createElement("span");
-      message.textContent = item.message || "";
+    const nameElement = document.createElement("strong");
+    nameElement.textContent = item.name || "Guest";
 
-      const time = document.createElement("small");
-      time.textContent = item.time
-        ? " " + new Date(item.time).toLocaleTimeString()
-        : "";
+    const textElement = document.createElement("p");
+    textElement.textContent = item.message || "";
 
-      row.append(author, message, time);
-      messagesBox.appendChild(row);
-      messagesBox.scrollTop = messagesBox.scrollHeight;
+    const timeElement = document.createElement("small");
+    timeElement.textContent = item.time || "";
+
+    messageItem.appendChild(nameElement);
+    messageItem.appendChild(textElement);
+    messageItem.appendChild(timeElement);
+
+    messagesBox.appendChild(messageItem);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+  }
+
+  // Connection events
+  socket.on("connect", () => {
+    setStatus("Chat online dha.");
+    console.log("GIFT FILMS chat connected.");
+  });
+
+  socket.on("disconnect", () => {
+    setStatus("Connection cite. Deebitee yaali.");
+  });
+
+  socket.on("connect_error", (error) => {
+    setStatus("Chat connection error.");
+    console.error("Chat connection error:", error.message);
+  });
+
+  // Load previous messages
+  socket.on("chat:history", (messages) => {
+    messagesBox.replaceChildren();
+
+    if (Array.isArray(messages)) {
+      messages.forEach(showMessage);
+    }
+  });
+
+  // Receive new messages
+  socket.on("chat:new", (item) => {
+    showMessage(item);
+  });
+
+  // Send message
+  chatForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const name = chatName.value.trim();
+    const message = chatMessage.value.trim();
+
+    if (!name || !message) {
+      setStatus("Maqaa fi ergaa guuti.");
+      return;
     }
 
-    socket.on("connect", () => {
-      setStatus("Chat online.");
+    if (!socket.connected) {
+      setStatus("Server waliin wal hin qunnamne.");
+      return;
+    }
+
+    socket.emit("chat:send", {
+      name: name,
+      message: message
     });
 
-    socket.on("disconnect", () => {
-      setStatus("Chat irraa citeera. Irra deebi'ee yaalaa jira...");
-    });
+    chatMessage.value = "";
+    chatMessage.focus();
+  });
 
-    socket.on("connect_error", (error) => {
-      setStatus("Connection error: " + error.message);
-      console.error("Chat connection error:", error);
-    });
-
-    socket.on("chat:history", (items) => {
-      messagesBox.replaceChildren();
-
-      if (Array.isArray(items)) {
-        items.forEach(showMessage);
-      }
-    });
-
-    socket.on("chat:new", (item) => {
-      showMessage(item);
-    });
-
-    chatForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      const name = chatName.value.trim();
-      const message = chatMessage.value.trim();
-
-      if (!name || !message) {
-        alert("Maqaa fi ergaa kee guuti.");
-        return;
-      }
-
-      if (!socket.connected) {
-        alert("Chat amma offline dha. Xiqqoo eegi.");
-        return;
-      }
-
-      socket.emit("chat:send", {
-        name: name,
-        message: message
-      });
-
-      chatMessage.value = "";
-    });
-  }
-}
+})();
