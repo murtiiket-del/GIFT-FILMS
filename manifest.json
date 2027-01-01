@@ -1,18 +1,21 @@
-
+```json
 {
   "name": "GIFT FILMS",
   "short_name": "GIFT FILMS",
-  "start_url": "./?v=12",
+  "description": "GIFT FILMS - Video Production and Photography",
+  "start_url": "./?v=13",
   "scope": "./",
   "display": "standalone",
   "background_color": "#090909",
   "theme_color": "#090909",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "icons/NEW%20LOGO%2012.png?v=12",
+      "src": "icons/NEW%20LOGO%2012.png?v=13",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
   ]
 }
+```
