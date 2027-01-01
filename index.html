@@ -1,4 +1,4 @@
-
+```html
 <!doctype html>
 <html lang="om">
 <head>
@@ -9,173 +9,278 @@
 
   <title>Gift Films</title>
 
-  <!-- NEW LOGO 12 -->
-  <link rel="manifest" href="manifest.json?v=12">
-  <link rel="icon" type="image/png" href="icons/NEW%20LOGO%2012.png?v=12">
-  <link rel="apple-touch-icon" href="icons/NEW%20LOGO%2012.png?v=12">
+  <link rel="manifest" href="manifest.json?v=13">
+  <link rel="icon" type="image/png" href="icons/NEW%20LOGO%2012.png?v=13">
+  <link rel="apple-touch-icon" href="icons/NEW%20LOGO%2012.png?v=13">
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 
 <body>
 
-  <!-- HEADER -->
-  <header class="top">
-    <img
-      src="icons/NEW%20LOGO%2012.png?v=12"
-      alt="GIFT FILMS logo"
-      class="logo"
-    >
+<header class="top">
+  <img src="icons/NEW%20LOGO%2012.png?v=13"
+       alt="GIFT FILMS Logo" class="logo">
 
-    <div>
-      <h1>GIFT FILMS</h1>
-      <p>PRODUCTION & ENTERTAINMENT</p>
-    </div>
-  </header>
+  <div>
+    <h1>GIFT FILMS</h1>
+    <p>PRODUCTION & ENTERTAINMENT</p>
+  </div>
+</header>
 
-  <main>
+<nav class="main-nav">
+  <a href="#booking">Book Your Service</a>
+  <a href="#portfolio">Portfolio</a>
+  <a href="#transfer">Send & Receive</a>
+  <a href="#invite">Invite</a>
+  <a href="#contact">Contact Us</a>
+  <a href="#about">About Us</a>
+  <a href="#chat">Chat</a>
+</nav>
 
-    <!-- HERO SECTION -->
-    <section class="hero">
-      <span class="eyebrow">YOUR VISION, OUR PRODUCTION</span>
+<main>
 
-      <h2>Welcome to <em>Gift Films</em></h2>
+<!-- HERO -->
+<section class="hero">
+  <span class="eyebrow">YOUR VISION, OUR PRODUCTION</span>
 
-      <p>
-        Professional video production, photography and creative storytelling.
-      </p>
+  <h2>Welcome to <em>Gift Films</em></h2>
 
-      <a class="gold-btn" href="#booking">Book a service</a>
-    </section>
+  <p>
+    Professional video production, photography
+    and creative storytelling.
+  </p>
 
-    <!-- SERVICES -->
-    <section class="section">
-      <h2>Our Services</h2>
+  <a class="gold-btn" href="#booking">Book a Service</a>
+</section>
 
-      <div class="cards">
+<!-- SERVICES -->
+<section class="section" id="services">
+  <h2>Our Services</h2>
 
-        <article class="card">
-          <div class="symbol">▶</div>
-          <h3>Video Production</h3>
-          <p>Music videos, events and cinematic films.</p>
-        </article>
+  <div class="cards">
 
-        <article class="card">
-          <div class="symbol">▧</div>
-          <h3>Photography</h3>
-          <p>Portraits, events and creative photography.</p>
-        </article>
+    <article class="card">
+      <div class="symbol">▶</div>
+      <h3>Video Production</h3>
+      <p>Music videos, events and cinematic films.</p>
+    </article>
 
-        <article class="card">
-          <div class="symbol">✦</div>
-          <h3>Editing</h3>
-          <p>Professional editing and color grading.</p>
-        </article>
+    <article class="card">
+      <div class="symbol">▧</div>
+      <h3>Photography</h3>
+      <p>Portraits, events and creative photography.</p>
+    </article>
 
-      </div>
-    </section>
+    <article class="card">
+      <div class="symbol">✦</div>
+      <h3>Editing</h3>
+      <p>Professional editing and color grading.</p>
+    </article>
 
-    <!-- BOOKING -->
-    <section class="section" id="booking">
-      <h2>Book a Service</h2>
+  </div>
+</section>
 
-      <p class="muted">
-        Guutuu kana guuti; ergaan bilbila kee irratti qophaa'a.
-      </p>
+<!-- BOOKING -->
+<section class="section" id="booking">
+  <h2>Book Your Service</h2>
 
-      <form id="bookingForm">
+  <p class="muted">
+    Guutuu kana guuti; gaaffiin kee GIFT FILMS bira ni ga'a.
+  </p>
 
-        <label>
-          Your name
-          <input
-            id="customerName"
-            required
-            placeholder="Maqaa kee"
-          >
-        </label>
+  <form id="bookingForm">
 
-        <label>
-          Phone number
-          <input
-            id="customerPhone"
-            required
-            type="tel"
-            placeholder="Lakkoofsa bilbilaa"
-          >
-        </label>
+    <label>
+      Your Name
+      <input id="customerName" required
+             placeholder="Maqaa kee">
+    </label>
 
-        <label>
-          Service
+    <label>
+      Phone Number
+      <input id="customerPhone" required
+             type="tel" placeholder="Lakkoofsa bilbilaa">
+    </label>
 
-          <select id="service">
-            <option>Music Video</option>
-            <option>Event Video</option>
-            <option>Photography</option>
-            <option>Video Editing</option>
-            <option>Other</option>
-          </select>
-        </label>
+    <label>
+      Service
+      <select id="service">
+        <option>Music Video</option>
+        <option>Event Video</option>
+        <option>Photography</option>
+        <option>Wedding Video</option>
+        <option>Video Editing</option>
+        <option>Other</option>
+      </select>
+    </label>
 
-        <label>
-          Details
-          <textarea
-            id="details"
-            rows="3"
-            placeholder="Odeeffannoo dabalataa"
-          ></textarea>
-        </label>
+    <label>
+      Details
+      <textarea id="details" rows="4"
+        placeholder="Odeeffannoo dabalataa"></textarea>
+    </label>
 
-        <button class="gold-btn" type="submit">
-          Send booking request
-        </button>
+    <button class="gold-btn" type="submit">
+      Submit Booking
+    </button>
 
-      </form>
-    </section>
+  </form>
+</section>
 
-    <!-- CONTACT -->
-    <section class="section">
-      <h2>Contact Gift Films</h2>
+<!-- PORTFOLIO -->
+<section class="section" id="portfolio">
+  <h2>Video Upload (Portfolio)</h2>
 
-      <div class="contact">
+  <p>
+    Hojiiwwan GIFT FILMS daawwadhaa.
+  </p>
 
-        <a href="tel:0910198723">
-          ☎ Call: 0910198723
-        </a>
+  <div class="portfolio-grid" id="portfolioList">
+    <p class="muted">
+      Viidiyoo portfolio asitti ni mul'ata.
+    </p>
+  </div>
 
-        <a
-          href="https://t.me/Murtiket"
-          id="telegramLink"
-          target="_blank"
-          rel="noopener"
-        >
-          ✈ Telegram
-        </a>
+  <p class="tiny muted">
+    Viidiyoo olkaa'uuf hosting fi video storage dabalataa barbaachisa.
+  </p>
+</section>
 
-        <a
-          href="https://www.youtube.com/channel/UC8_pPG_LZmPQ-G0Cn1WnVRQ"
-          id="youtubeLink"
-          target="_blank"
-          rel="noopener"
-        >
-          ▶ YouTube
-        </a>
+<!-- SEND AND RECEIVE -->
+<section class="section" id="transfer">
+  <h2>Send & Receive</h2>
 
-      </div>
+  <p>
+    Faayila hojii kee GIFT FILMS waliin qooduuf.
+  </p>
 
-      <p class="tiny muted">
-        Contact Gift Films for professional video production and photography.
-      </p>
-    </section>
+  <div class="transfer-box">
 
-  </main>
+    <div class="symbol">⇅</div>
 
-  <!-- FOOTER -->
-  <footer>
-    © <span id="year"></span> GIFT FILMS. All rights reserved.
-  </footer>
+    <h3>File Transfer</h3>
 
-  <script src="app.js?v=12"></script>
+    <p>Hanga 5GB</p>
+
+    <label>
+      Select Your File
+      <input type="file" id="fileUpload">
+    </label>
+
+    <p id="fileInfo" class="muted">
+      Faayila filadhu.
+    </p>
+
+    <button class="gold-btn" type="button"
+            id="uploadButton">
+      Send File
+    </button>
+
+    <p class="tiny muted">
+      Upload dhugaa hojjechuuf backend fi cloud storage
+      barbaachisa. Button kun hanga sirni storage walitti
+      hidhamutti faayila hin ergu.
+    </p>
+
+  </div>
+</section>
+
+<!-- INVITE -->
+<section class="section" id="invite">
+  <h2>Invite Friends</h2>
+
+  <p>
+    Website GIFT FILMS hiriyoota kee waliin qoodi.
+  </p>
+
+  <button class="gold-btn" id="shareButton" type="button">
+    Share Website
+  </button>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <h2>Contact Us</h2>
+
+  <div class="contact">
+
+    <a href="tel:0910198723">
+      ☎ Call: 0910198723
+    </a>
+
+    <a href="https://wa.me/251910198723"
+       target="_blank" rel="noopener">
+      WhatsApp
+    </a>
+
+    <a href="https://t.me/Murtiket"
+       target="_blank" rel="noopener">
+      ✈ Telegram
+    </a>
+
+    <a href="https://www.youtube.com/channel/UC8_pPG_LZmPQ-G0Cn1WnVRQ"
+       target="_blank" rel="noopener">
+      ▶ YouTube
+    </a>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <h2>About GIFT FILMS</h2>
+
+  <p>
+    GIFT FILMS dhaabbata hojii viidiyoo, photography,
+    editing fi creative production irratti xiyyeeffatuudha.
+    Kaayyoon keenya yaada maamiltootaa hojii qulqullina
+    qabuun gara dhugaatti jijjiiruudha.
+  </p>
+</section>
+
+<!-- CHAT -->
+<section class="section" id="chat">
+  <h2>Chat with GIFT FILMS</h2>
+
+  <p>
+    Gaaffii ykn yaada kee nuuf ergi.
+  </p>
+
+  <form id="chatForm">
+
+    <label>
+      Your Name
+      <input id="chatName" required placeholder="Maqaa kee">
+    </label>
+
+    <label>
+      Your Message
+      <textarea id="chatMessage" rows="4" required
+        placeholder="Ergaa kee barreessi"></textarea>
+    </label>
+
+    <button class="gold-btn" type="submit">
+      Send Message
+    </button>
+
+  </form>
+
+  <p class="tiny muted">
+    Chat kallattiin website keessatti hojjechuuf
+    backend fi database barbaachisa.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  © <span id="year"></span> GIFT FILMS.
+  All rights reserved.
+</footer>
+
+<script src="app.js?v=13"></script>
 
 </body>
 </html>
+```
