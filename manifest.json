@@ -1,4 +1,3 @@
-
 {
   "name": "GIFT FILMS",
   "short_name": "GIFT FILMS",
@@ -8,7 +7,7 @@
   "theme_color": "#090909",
   "icons": [
     {
-      "src": "icons/NEW%20LOGO%2012.png",
+      "src": "icons/NEW%20LOGO%2012.png?v=12",
       "sizes": "512x512",
       "type": "image/png"
     }
