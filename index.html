@@ -43,6 +43,7 @@
   <a href="#transfer">Send & Receive</a>
   <a href="#invite">Invite</a>
   <a href="#contact">Contact</a>
+  <a href="#messenger">Messenger</a>
   <a href="#chat">Live Chat</a>
 </nav>
 
@@ -102,20 +103,11 @@
   <form id="bookingForm">
 
     <label>Your Name
-      <input
-        id="customerName"
-        required
-        placeholder="Maqaa kee"
-      >
+      <input id="customerName" required placeholder="Maqaa kee">
     </label>
 
     <label>Phone Number
-      <input
-        id="customerPhone"
-        required
-        type="tel"
-        placeholder="Lakkoofsa bilbilaa"
-      >
+      <input id="customerPhone" required type="tel" placeholder="Lakkoofsa bilbilaa">
     </label>
 
     <label>Service
@@ -130,11 +122,7 @@
     </label>
 
     <label>Details
-      <textarea
-        id="details"
-        rows="4"
-        placeholder="Odeeffannoo dabalataa"
-      ></textarea>
+      <textarea id="details" rows="4" placeholder="Odeeffannoo dabalataa"></textarea>
     </label>
 
     <button class="gold-btn" type="submit">
@@ -164,11 +152,9 @@
   <p>Faayila hojii kee Gift Films waliin qoodi.</p>
 
   <div class="transfer-box">
-
     <div class="symbol">⇅</div>
 
     <h3>File Transfer</h3>
-
     <p>Hanga 5GB</p>
 
     <label>Select Your File
@@ -179,11 +165,7 @@
       Faayila filadhu.
     </p>
 
-    <button
-      class="gold-btn"
-      type="button"
-      id="uploadButton"
-    >
+    <button class="gold-btn" type="button" id="uploadButton">
       Send File
     </button>
 
@@ -192,7 +174,6 @@
       nama biraatti qoodi. Faayilli Google Drive
       irratti kuufama.
     </p>
-
   </div>
 </section>
 
@@ -200,15 +181,9 @@
 <section class="section" id="invite">
   <h2>Invite Friends</h2>
 
-  <p>
-    Website Gift Films hiriyoota kee waliin qoodi.
-  </p>
+  <p>Website Gift Films hiriyoota kee waliin qoodi.</p>
 
-  <button
-    class="gold-btn"
-    id="shareButton"
-    type="button"
-  >
+  <button class="gold-btn" id="shareButton" type="button">
     Share Website
   </button>
 </section>
@@ -223,27 +198,15 @@
       ☎ Call: 0910198723
     </a>
 
-    <a
-      href="https://wa.me/251910198723"
-      target="_blank"
-      rel="noopener"
-    >
+    <a href="https://wa.me/251910198723" target="_blank" rel="noopener">
       WhatsApp
     </a>
 
-    <a
-      href="https://t.me/Murtiket"
-      target="_blank"
-      rel="noopener"
-    >
+    <a href="https://t.me/Murtiket" target="_blank" rel="noopener">
       ✈ Telegram
     </a>
 
-    <a
-      href="https://www.youtube.com/channel/UC8_pPG_LZmPQ-G0Cn1WnVRQ"
-      target="_blank"
-      rel="noopener"
-    >
+    <a href="https://www.youtube.com/channel/UC8_pPG_LZmPQ-G0Cn1WnVRQ" target="_blank" rel="noopener">
       ▶ YouTube
     </a>
 
@@ -260,6 +223,19 @@
     Kaayyoon keenya yaada maamiltootaa hojii qulqullina
     qabuun gara dhugaatti jijjiiruudha.
   </p>
+</section>
+
+<!-- GIFT MESSENGER -->
+<section class="section" id="messenger">
+  <h2>GIFT MESSENGER</h2>
+
+  <p>
+    Create your account or sign in to GIFT MESSENGER.
+  </p>
+
+  <div id="messenger-loading" class="muted">
+    Messenger loading...
+  </div>
 </section>
 
 <!-- LIVE CHAT -->
@@ -331,7 +307,11 @@
 <script src="https://gift-films.onrender.com/socket.io/socket.io.js"></script>
 
 <!-- LIVE CHAT -->
-<script src="live-chat.js?v=3"></script>
+<script src="live-chat.js?v=4"></script>
+
+<!-- GIFT MESSENGER -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="messenger.js?v=1"></script>
 
 </body>
 </html>
