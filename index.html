@@ -8,16 +8,16 @@
   <meta name="description" content="GIFT FILMS - Professional Video Production and Photography">
   <title>Gift Films | Production & Entertainment</title>
 
-  <link rel="manifest" href="manifest.json?v=14">
-  <link rel="icon" type="image/png" href="icons/NEW%20LOGO%2012.png?v=14">
-  <link rel="apple-touch-icon" href="icons/NEW%20LOGO%2012.png?v=14">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="manifest" href="manifest.json?v=15">
+  <link rel="icon" type="image/png" href="icons/NEW%20LOGO%2012.png?v=15">
+  <link rel="apple-touch-icon" href="icons/NEW%20LOGO%2012.png?v=15">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 
 <body>
 
 <header class="top">
-  <img src="icons/NEW%20LOGO%2012.png?v=14"
+  <img src="icons/NEW%20LOGO%2012.png?v=15"
        alt="GIFT FILMS Logo" class="logo">
   <div>
     <h1>GIFT FILMS</h1>
@@ -47,17 +47,20 @@
 
 <section class="section" id="services">
   <h2>Our Services</h2>
+
   <div class="cards">
     <article class="card">
       <div class="symbol">▶</div>
       <h3>Video Production</h3>
       <p>Music videos, events and cinematic films.</p>
     </article>
+
     <article class="card">
       <div class="symbol">▧</div>
       <h3>Photography</h3>
       <p>Portraits, events and creative photography.</p>
     </article>
+
     <article class="card">
       <div class="symbol">✦</div>
       <h3>Editing</h3>
@@ -68,15 +71,20 @@
 
 <section class="section" id="booking">
   <h2>Book Your Service</h2>
-  <p class="muted">Guutuu kana guuti; gaaffiin kee GIFT FILMS bira ni ga'a.</p>
+  <p class="muted">
+    Guutuu kana guuti; gaaffiin kee GIFT FILMS bira ni ga'a.
+  </p>
 
   <form id="bookingForm">
     <label>Your Name
       <input id="customerName" required placeholder="Maqaa kee">
     </label>
+
     <label>Phone Number
-      <input id="customerPhone" required type="tel" placeholder="Lakkoofsa bilbilaa">
+      <input id="customerPhone" required type="tel"
+             placeholder="Lakkoofsa bilbilaa">
     </label>
+
     <label>Service
       <select id="service">
         <option>Music Video</option>
@@ -87,9 +95,12 @@
         <option>Other</option>
       </select>
     </label>
+
     <label>Details
-      <textarea id="details" rows="4" placeholder="Odeeffannoo dabalataa"></textarea>
+      <textarea id="details" rows="4"
+                placeholder="Odeeffannoo dabalataa"></textarea>
     </label>
+
     <button class="gold-btn" type="submit">Submit Booking</button>
   </form>
 </section>
@@ -97,6 +108,7 @@
 <section class="section" id="portfolio">
   <h2>Our Portfolio</h2>
   <p>Hojiiwwan GIFT FILMS daawwadhaa.</p>
+
   <div class="portfolio-grid" id="portfolioList">
     <p class="muted">Viidiyoon hojiiwwan keenya asitti mul'ata.</p>
   </div>
@@ -131,6 +143,7 @@
 <section class="section" id="invite">
   <h2>Invite Friends</h2>
   <p>Website GIFT FILMS hiriyoota kee waliin qoodi.</p>
+
   <button class="gold-btn" id="shareButton" type="button">
     Share Website
   </button>
@@ -138,16 +151,24 @@
 
 <section class="section" id="contact">
   <h2>Contact Us</h2>
+
   <div class="contact">
     <a href="tel:0910198723">☎ Call: 0910198723</a>
-    <a href="https://wa.me/251910198723" target="_blank" rel="noopener">WhatsApp</a>
-    <a href="https://t.me/Murtiket" target="_blank" rel="noopener">✈ Telegram</a>
-    <a href="https://www.youtube.com/channel/UC8_pPG_LZmPQ-G0Cn1WnVRQ" target="_blank" rel="noopener">▶ YouTube</a>
+
+    <a href="https://wa.me/251910198723"
+       target="_blank" rel="noopener">WhatsApp</a>
+
+    <a href="https://t.me/Murtiket"
+       target="_blank" rel="noopener">✈ Telegram</a>
+
+    <a href="https://www.youtube.com/channel/UC8_pPG_LZmPQ-G0Cn1WnVRQ"
+       target="_blank" rel="noopener">▶ YouTube</a>
   </div>
 </section>
 
 <section class="section" id="about">
   <h2>About GIFT FILMS</h2>
+
   <p>
     GIFT FILMS dhaabbata hojii viidiyoo, photography,
     editing fi creative production irratti xiyyeeffatuudha.
@@ -156,29 +177,57 @@
   </p>
 </section>
 
+<!-- LIVE GROUP CHAT -->
+
 <section class="section" id="chat">
   <h2>GIFT FILMS Live Chat</h2>
-  <p>Namoota website kana daawwatan waliin haasa'i.</p>
+
+  <p>
+    Namoota website kana daawwatan waliin haasa'i.
+    Ergaan kee namoota chat keessa jiran hundaaf ni mul'ata.
+  </p>
 
   <div class="transfer-box">
-    <p id="chatStatus" class="muted">Chat qophaa'aa jira...</p>
+
+    <p id="chatStatus" class="muted">
+      Chat qophaa'aa jira...
+    </p>
 
     <label>Maqaa kee
-      <input id="liveChatName" maxlength="40" placeholder="Maqaa kee">
+      <input
+        id="liveChatName"
+        maxlength="40"
+        placeholder="Maqaa kee"
+        required>
     </label>
 
-    <div id="liveMessages"
-         style="height:300px;overflow-y:auto;padding:12px;border:1px solid #777;border-radius:8px;margin:15px 0;">
-      <p class="muted">Ergaan haaraan asitti mul'ata.</p>
+    <div
+      id="liveMessages"
+      style="height:300px;overflow-y:auto;padding:12px;border:1px solid #777;border-radius:8px;margin:15px 0;">
+
+      <p class="muted">
+        Ergaan haaraan asitti mul'ata.
+      </p>
+
     </div>
 
     <form id="liveChatForm">
+
       <label>Ergaa kee
-        <textarea id="liveChatMessage" rows="3" maxlength="1000"
-          placeholder="Ergaa kee barreessi..." required></textarea>
+        <textarea
+          id="liveChatMessage"
+          rows="3"
+          maxlength="1000"
+          placeholder="Ergaa kee barreessi..."
+          required></textarea>
       </label>
-      <button class="gold-btn" type="submit">Send Message</button>
+
+      <button class="gold-btn" type="submit">
+        Send Message
+      </button>
+
     </form>
+
   </div>
 </section>
 
@@ -188,8 +237,14 @@
   © <span id="year"></span> GIFT FILMS. All rights reserved.
 </footer>
 
-<script src="app.js?v=14"></script>
-<script src="live-chat.js?v=1"></script>
+<!-- MAIN WEBSITE JAVASCRIPT -->
+<script src="app.js?v=15"></script>
+
+<!-- SOCKET.IO CLIENT -->
+<script src="https://gift-films.onrender.com/socket.io/socket.io.js"></script>
+
+<!-- LIVE CHAT JAVASCRIPT -->
+<script src="live-chat.js?v=2"></script>
 
 </body>
 </html>
