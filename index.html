@@ -1,24 +1,23 @@
 
 <!doctype html>
-<html lang="om">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
   <meta name="description" content="GIFT FILMS - Professional Video Production and Photography">
 
-  <title>Gift Films
+  <title>Gift Films/title>
 
-  <link rel="manifest" href="manifest.json?v=16">
+  <link rel="manifest" href="manifest.json?v=17">
 
-  <!-- NEW GIFT FILMS LOGO -->
   <link rel="icon" type="image/png"
     href="https://raw.githubusercontent.com/murtiiket-del/GIFT-FILMS/main/icons/Last%20Logo.png">
 
   <link rel="apple-touch-icon"
     href="https://raw.githubusercontent.com/murtiiket-del/GIFT-FILMS/main/icons/Last%20Logo.png">
 
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 
 <body>
@@ -40,10 +39,10 @@
 <nav class="main-nav">
   <a href="#home">Home</a>
   <a href="#services">Services</a>
-  <a href="#booking">Booking</a>
+  <a href="#booking">Book Now</a>
   <a href="#portfolio">Portfolio</a>
-  <a href="#transfer">Send & Receive</a>
-  <a href="#invite">Invite</a>
+  <a href="#transfer">Send Files</a>
+  <a href="#invite">Invite Friends</a>
   <a href="#contact">Contact</a>
   <a href="#chat">Live Chat</a>
 </nav>
@@ -75,7 +74,7 @@
 
     <article class="card">
       <div class="symbol">✦</div>
-      <h3>Editing</h3>
+      <h3>Video Editing</h3>
       <p>Professional editing and color grading.</p>
     </article>
   </div>
@@ -85,20 +84,20 @@
   <h2>Book Your Service</h2>
 
   <p class="muted">
-    Guutuu kana guuti; gaaffiin kee Gift Films bira ni ga'a.
+    Fill out the form below. Your booking request will be sent to Gift Films.
   </p>
 
   <form id="bookingForm">
     <label>Your Name
-      <input id="customerName" required placeholder="Maqaa kee">
+      <input id="customerName" required placeholder="Enter your name">
     </label>
 
     <label>Phone Number
       <input id="customerPhone" required type="tel"
-        placeholder="Lakkoofsa bilbilaa">
+        placeholder="Enter your phone number">
     </label>
 
-    <label>Service
+    <label>Select a Service
       <select id="service">
         <option>Music Video</option>
         <option>Event Video</option>
@@ -109,9 +108,9 @@
       </select>
     </label>
 
-    <label>Details
+    <label>Additional Details
       <textarea id="details" rows="4"
-        placeholder="Odeeffannoo dabalataa"></textarea>
+        placeholder="Tell us more about your project"></textarea>
     </label>
 
     <button class="gold-btn" type="submit">Submit Booking</button>
@@ -120,42 +119,42 @@
 
 <section class="section" id="portfolio">
   <h2>Our Portfolio</h2>
-  <p>Hojiiwwan Gift Films daawwadhaa.</p>
+  <p>Explore the creative work of Gift Films.</p>
 
   <div class="portfolio-grid" id="portfolioList">
-    <p class="muted">Viidiyoon hojiiwwan keenya asitti mul'ata.</p>
+    <p class="muted">Our videos and projects will appear here.</p>
   </div>
 </section>
 
 <section class="section" id="transfer">
-  <h2>Send & Receive</h2>
-  <p>Faayila hojii kee Gift Films waliin qoodi.</p>
+  <h2>Send Files</h2>
+  <p>Share your large files with Gift Films.</p>
 
   <div class="transfer-box">
     <div class="symbol">⇅</div>
     <h3>File Transfer</h3>
-    <p>Hanga 5GB</p>
+    <p>Up to 5GB</p>
 
     <label>Select Your File
       <input type="file" id="fileUpload">
     </label>
 
-    <p id="fileInfo" class="muted">Faayila filadhu.</p>
+    <p id="fileInfo" class="muted">Please select a file.</p>
 
     <button class="gold-btn" type="button" id="uploadButton">
-      Send File
+      Upload and Send
     </button>
 
     <p class="tiny muted">
-      Faayila olkaa'i; link download argadhuutii nama biraatti qoodi.
-      Faayilli Google Drive irratti kuufama.
+      Upload your file and receive a download link to share with others.
+      Files are stored on Google Drive.
     </p>
   </div>
 </section>
 
 <section class="section" id="invite">
   <h2>Invite Friends</h2>
-  <p>Website Gift Films hiriyoota kee waliin qoodi.</p>
+  <p>Share the Gift Films website with your friends.</p>
 
   <button class="gold-btn" id="shareButton" type="button">
     Share Website
@@ -183,10 +182,10 @@
   <h2>About Gift Films</h2>
 
   <p>
-    Gift Films dhaabbata hojii viidiyoo, photography,
-    editing fi creative production irratti xiyyeeffatuudha.
-    Kaayyoon keenya yaada maamiltootaa hojii qulqullina
-    qabuun gara dhugaatti jijjiiruudha.
+    Gift Films is a creative production company specializing in
+    video production, photography, editing and digital storytelling.
+    Our mission is to transform our clients' ideas into high-quality
+    creative productions.
   </p>
 </section>
 
@@ -194,21 +193,21 @@
   <h2>Gift Films Live Chat</h2>
 
   <p>
-    Namoota website kana daawwatan waliin haasa'i.
-    Ergaan kee namoota chat keessa jiran hundaaf ni mul'ata.
+    Connect and communicate with other visitors on our website.
+    Your messages will be visible to people in the chat.
   </p>
 
   <div class="transfer-box">
 
     <p id="chatStatus" class="muted">
-      Chat qophaa'aa jira...
+      Connecting to chat...
     </p>
 
-    <label>Maqaa kee
+    <label>Your Name
       <input
         id="liveChatName"
         maxlength="40"
-        placeholder="Maqaa kee"
+        placeholder="Enter your name"
         required>
     </label>
 
@@ -216,17 +215,17 @@
       id="liveMessages"
       style="height:300px;overflow-y:auto;padding:12px;border:1px solid #777;border-radius:8px;margin:15px 0;">
 
-      <p class="muted">Ergaan haaraan asitti mul'ata.</p>
+      <p class="muted">New messages will appear here.</p>
 
     </div>
 
     <form id="liveChatForm">
-      <label>Ergaa kee
+      <label>Your Message
         <textarea
           id="liveChatMessage"
           rows="3"
           maxlength="1000"
-          placeholder="Ergaa kee barreessi..."
+          placeholder="Write your message..."
           required></textarea>
       </label>
 
@@ -250,4 +249,3 @@
 
 </body>
 </html>
-```
