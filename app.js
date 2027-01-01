@@ -3,7 +3,6 @@
 
 const API = "https://gift-films.onrender.com";
 
-// CURRENT YEAR
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
@@ -111,12 +110,14 @@ if (fileUpload && uploadButton && fileInfo) {
 
       fileInfo.textContent = "Upload qopheessaa jira...";
 
-      // Create Google Drive upload session
+      // CREATE UPLOAD SESSION
       const sessionResponse = await fetch(
         API + "/api/upload/session",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             name: file.name,
             mimeType: file.type || "application/octet-stream",
@@ -125,17 +126,17 @@ if (fileUpload && uploadButton && fileInfo) {
         }
       );
 
-      if (!sessionResponse.ok) {
-        throw new Error("Upload session uumuu hin dandeenye.");
-      }
-
       const session = await sessionResponse.json();
 
-      if (!session.sessionUrl || !session.ticket) {
-        throw new Error("Upload session sirrii miti.");
+      if (!sessionResponse.ok) {
+        throw new Error(session.error || "Upload session hin milkoofne.");
       }
 
-      // Upload file in chunks
+      if (!session.ticket) {
+        throw new Error("Upload ticket hin argamne.");
+      }
+
+      // SEND FILE CHUNKS THROUGH OUR BACKEND
       let offset = 0;
       let fileId = null;
 
@@ -148,45 +149,46 @@ if (fileUpload && uploadButton && fileInfo) {
           "Upload: " +
           Math.round((end / file.size) * 100) + "%";
 
-        const response = await fetch(session.sessionUrl, {
-          method: "PUT",
-          headers: {
-            "Content-Type": file.type || "application/octet-stream",
-            "Content-Range":
-              `bytes ${offset}-${end - 1}/${file.size}`
-          },
-          body: chunk
-        });
-
-        if (response.status === 308) {
-          offset = end;
-          continue;
-        }
-
-        if (response.status === 200 || response.status === 201) {
-          const result = await response.json();
-          fileId = result.id;
-          offset = end;
-          break;
-        }
-
-        throw new Error(
-          "Google Drive upload error: " + response.status
+        const response = await fetch(
+          API + "/api/upload/chunk",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/octet-stream",
+              "X-Upload-Ticket": session.ticket,
+              "X-Upload-Offset": String(offset)
+            },
+            body: chunk
+          }
         );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Chunk upload hin milkoofne.");
+        }
+
+        offset = end;
+
+        if (result.complete) {
+          fileId = result.fileId;
+        }
       }
 
       if (!fileId) {
-        throw new Error("File ID argamuu hin dandeenye.");
+        throw new Error("File ID hin argamne.");
       }
 
-      // Complete and create sharing link
+      // COMPLETE UPLOAD
       fileInfo.textContent = "Link qopheessaa jira...";
 
       const completeResponse = await fetch(
         API + "/api/upload/complete",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             fileId: fileId,
             ticket: session.ticket
@@ -194,41 +196,43 @@ if (fileUpload && uploadButton && fileInfo) {
         }
       );
 
-      if (!completeResponse.ok) {
-        throw new Error("Link qopheessuu hin dandeenye.");
-      }
-
       const completed = await completeResponse.json();
 
+      if (!completeResponse.ok) {
+        throw new Error(completed.error || "Link uumuu hin dandeenye.");
+      }
+
       if (!completed.success || !completed.downloadUrl) {
-        throw new Error("Link download argamuu hin dandeenye.");
+        throw new Error("Download link hin argamne.");
       }
 
       fileInfo.textContent =
-        "Upload xumurame! Link: " + completed.downloadUrl;
+        "Upload xumurame: " + completed.downloadUrl;
 
-      await navigator.clipboard.writeText(completed.downloadUrl);
+      try {
+        await navigator.clipboard.writeText(completed.downloadUrl);
+      } catch (copyError) {
+        console.log("Clipboard copy unavailable");
+      }
 
-      alert("Upload xumurame! Link download copy ta'eera.");
+      alert("Upload xumurame! Download link qophaa'eera.");
 
       window.open(
         "https://t.me/share/url?url=" +
         encodeURIComponent(completed.downloadUrl) +
-        "&text=" + encodeURIComponent("GIFT FILMS - Download file"),
+        "&text=" +
+        encodeURIComponent("GIFT FILMS - Download file"),
         "_blank"
       );
 
     } catch (error) {
 
-      console.error(error);
+      console.error("GIFT FILMS upload:", error);
 
       fileInfo.textContent =
         "Upload hin milkoofne: " + error.message;
 
-      alert(
-        "Upload irratti rakkoon uumame. " +
-        "Internet fi Render logs ilaali."
-      );
+      alert("Upload hin milkoofne: " + error.message);
 
     } finally {
       uploadButton.disabled = false;
