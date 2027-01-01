@@ -1,14 +1,14 @@
+
 {
-  "name": "Gift Films",
-  "short_name": "Gift Films",
-  "description": "GIFT FILMS production and booking app",
+  "name": "GIFT FILMS",
+  "short_name": "GIFT FILMS",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#090909",
   "theme_color": "#090909",
   "icons": [
     {
-      "src": "icons/6b284035-e844-41b9-926d-bf332a24080b.png",
+      "src": "icons/NEW%20LOGO.png",
       "sizes": "512x512",
       "type": "image/png"
     }
