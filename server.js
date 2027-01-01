@@ -6,28 +6,35 @@ const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const REDIRECT_URI =
-  "https://gift-films.onrender.com/oauth2callback";
+
+const MAX_SIZE = 5 * 1024 * 1024 * 1024;
+const CHUNK_SIZE = 8 * 1024 * 1024;
 
 app.use(cors({
   origin: "https://murtiiket-del.github.io",
-  methods: ["GET", "POST"],
-  allowedHeaders: ["Content-Type"]
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: [
+    "Content-Type",
+    "X-Upload-Ticket",
+    "X-Upload-Offset"
+  ]
 }));
 
 app.use(express.json({ limit: "100kb" }));
 
 const oauth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
-  process.env.GOOGLE_CLIENT_SECRET,
-  REDIRECT_URI
+  process.env.GOOGLE_CLIENT_SECRET
 );
 
 oauth2Client.setCredentials({
   refresh_token: process.env.GOOGLE_REFRESH_TOKEN
 });
 
-const MAX_SIZE = 5 * 1024 * 1024 * 1024;
+const drive = google.drive({
+  version: "v3",
+  auth: oauth2Client
+});
 
 function sign(value) {
   return crypto
@@ -36,9 +43,9 @@ function sign(value) {
     .digest("base64url");
 }
 
-function makeTicket(token) {
+function makeTicket(data) {
   const payload = Buffer.from(JSON.stringify({
-    token,
+    ...data,
     expires: Date.now() + 24 * 60 * 60 * 1000
   })).toString("base64url");
 
@@ -78,75 +85,45 @@ async function getAccessToken() {
   }
 
   const result = await oauth2Client.getAccessToken();
-  if (!result.token) throw new Error("Access token unavailable");
+
+  if (!result.token) {
+    throw new Error("Google access token unavailable");
+  }
 
   return result.token;
 }
-
-const drive = google.drive({
-  version: "v3",
-  auth: oauth2Client
-});
 
 app.get("/", (req, res) => {
   res.send("GIFT FILMS Backend is running!");
 });
 
 app.get("/health", (req, res) => {
-  res.json({ status: "online", service: "GIFT FILMS" });
-});
-
-app.get("/auth/google", (req, res) => {
-  if (!process.env.GOOGLE_CLIENT_ID ||
-      !process.env.GOOGLE_CLIENT_SECRET) {
-    return res.status(500).send("Google credentials are missing.");
-  }
-
-  const state = crypto.randomBytes(32).toString("hex");
-
-  const url = oauth2Client.generateAuthUrl({
-    access_type: "offline",
-    prompt: "consent",
-    scope: ["https://www.googleapis.com/auth/drive.file"],
-    state
+  res.json({
+    status: "online",
+    service: "GIFT FILMS"
   });
-
-  // This simple state check is only for the authorization flow.
-  // Use a persistent state store for production deployments.
-  res.cookie?.("unused", "unused");
-  res.redirect(url);
 });
 
-app.get("/oauth2callback", async (req, res) => {
-  try {
-    if (!req.query.code) {
-      return res.status(400).send("Google authorization code missing.");
-    }
 
-    const { tokens } = await oauth2Client.getToken(req.query.code);
-
-    if (tokens.refresh_token) {
-      oauth2Client.setCredentials(tokens);
-    }
-
-    res.send("GIFT FILMS Google Authorization successful.");
-  } catch (error) {
-    console.error("Google OAuth error:", error.message);
-    res.status(500).send("Google authorization failed.");
-  }
-});
-
-// 1. Start a resumable upload
+// CREATE UPLOAD SESSION
 app.post("/api/upload/session", async (req, res) => {
   try {
     const { name, mimeType, size } = req.body || {};
 
-    if (!name || typeof name !== "string" ||
-        !Number.isSafeInteger(size) ||
-        size <= 0 || size > MAX_SIZE) {
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      !Number.isSafeInteger(size) ||
+      size <= 0 ||
+      size > MAX_SIZE
+    ) {
       return res.status(400).json({
-        error: "File name or size is invalid. Maximum is 5GB."
+        error: "Invalid file. Maximum size is 5GB."
       });
+    }
+
+    if (!process.env.GOOGLE_CLIENT_SECRET) {
+      throw new Error("Google client secret missing");
     }
 
     const uploadToken = crypto.randomBytes(32).toString("hex");
@@ -159,11 +136,12 @@ app.post("/api/upload/session", async (req, res) => {
         headers: {
           Authorization: "Bearer " + accessToken,
           "Content-Type": "application/json; charset=UTF-8",
-          "X-Upload-Content-Type": mimeType || "application/octet-stream",
+          "X-Upload-Content-Type":
+            mimeType || "application/octet-stream",
           "X-Upload-Content-Length": String(size)
         },
         body: JSON.stringify({
-          name,
+          name: name.trim(),
           mimeType: mimeType || "application/octet-stream",
           appProperties: {
             giftUploadToken: uploadToken
@@ -173,58 +151,156 @@ app.post("/api/upload/session", async (req, res) => {
     );
 
     if (!response.ok) {
-      throw new Error("Google Drive session creation failed: " + response.status);
+      throw new Error(
+        "Google Drive session error: " + response.status
+      );
     }
 
     const sessionUrl = response.headers.get("Location");
 
     if (!sessionUrl) {
-      throw new Error("Google Drive did not return an upload session.");
+      throw new Error("Upload session URL missing");
     }
 
-    res.json({
+    const ticket = makeTicket({
+      token: uploadToken,
       sessionUrl,
-      accessToken,
-      ticket: makeTicket(uploadToken)
+      size
     });
+
+    res.json({ ticket });
 
   } catch (error) {
     console.error("Upload session error:", error.message);
-    res.status(500).json({ error: "Upload session could not be created." });
+    res.status(500).json({
+      error: "Could not create upload session."
+    });
   }
 });
 
-// 2. Renew a short-lived access token if needed
-app.post("/api/upload/access-token", async (req, res) => {
-  try {
-    if (!readTicket(req.body?.ticket)) {
-      return res.status(403).json({ error: "Invalid upload ticket." });
+
+// RECEIVE CHUNK AND FORWARD TO GOOGLE DRIVE
+app.post(
+  "/api/upload/chunk",
+  express.raw({
+    type: "application/octet-stream",
+    limit: "9mb"
+  }),
+  async (req, res) => {
+    try {
+      const ticket = readTicket(req.headers["x-upload-ticket"]);
+      const offset = Number(req.headers["x-upload-offset"]);
+      const chunk = req.body;
+
+      if (
+        !ticket ||
+        !ticket.sessionUrl ||
+        !Buffer.isBuffer(chunk) ||
+        !Number.isSafeInteger(offset) ||
+        offset < 0 ||
+        chunk.length === 0 ||
+        chunk.length > CHUNK_SIZE ||
+        offset + chunk.length > ticket.size
+      ) {
+        return res.status(400).json({
+          error: "Invalid upload chunk."
+        });
+      }
+
+      if (!ticket.sessionUrl.startsWith(
+        "https://www.googleapis.com/upload/drive/v3/files?"
+      )) {
+        return res.status(400).json({
+          error: "Invalid upload session."
+        });
+      }
+
+      const accessToken = await getAccessToken();
+      const end = offset + chunk.length - 1;
+
+      const response = await fetch(ticket.sessionUrl, {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + accessToken,
+          "Content-Type": "application/octet-stream",
+          "Content-Length": String(chunk.length),
+          "Content-Range":
+            `bytes ${offset}-${end}/${ticket.size}`
+        },
+        body: chunk
+      });
+
+      if (response.status === 308) {
+        return res.json({
+          uploaded: true,
+          complete: false
+        });
+      }
+
+      if (
+        response.status === 200 ||
+        response.status === 201
+      ) {
+        const result = await response.json();
+
+        return res.json({
+          uploaded: true,
+          complete: true,
+          fileId: result.id
+        });
+      }
+
+      const errorText = await response.text();
+
+      console.error(
+        "Google chunk error:",
+        response.status,
+        errorText
+      );
+
+      return res.status(502).json({
+        error: "Google Drive rejected the upload chunk.",
+        status: response.status
+      });
+
+    } catch (error) {
+      console.error("Chunk upload error:", error.message);
+      res.status(500).json({
+        error: "Chunk upload failed."
+      });
     }
-
-    res.json({ accessToken: await getAccessToken() });
-  } catch (error) {
-    console.error("Token refresh error:", error.message);
-    res.status(500).json({ error: "Could not refresh access token." });
   }
-});
+);
 
-// 3. Make the completed file available by link
+
+// COMPLETE AND SHARE FILE
 app.post("/api/upload/complete", async (req, res) => {
   try {
-    const { fileId, ticket } = req.body || {};
-    const ticketData = readTicket(ticket);
+    const { fileId, ticket: rawTicket } = req.body || {};
+    const ticket = readTicket(rawTicket);
 
-    if (!ticketData || typeof fileId !== "string") {
-      return res.status(403).json({ error: "Invalid upload details." });
+    if (
+      !ticket ||
+      typeof fileId !== "string" ||
+      !fileId
+    ) {
+      return res.status(403).json({
+        error: "Invalid upload details."
+      });
     }
 
     const file = await drive.files.get({
       fileId,
-      fields: "id,name,mimeType,appProperties"
+      fields: "id,name,mimeType,size,appProperties"
     });
 
-    if (file.data.appProperties?.giftUploadToken !== ticketData.token) {
-      return res.status(403).json({ error: "File verification failed." });
+    if (
+      file.data.appProperties?.giftUploadToken !== ticket.token ||
+      Number(file.data.size) !== ticket.size
+    ) {
+      return res.status(403).json({
+        error: "File verification failed."
+      });
     }
 
     await drive.permissions.create({
@@ -240,15 +316,21 @@ app.post("/api/upload/complete", async (req, res) => {
       success: true,
       name: file.data.name,
       downloadUrl:
-        "https://drive.google.com/uc?export=download&id=" + fileId
+        "https://drive.google.com/uc?export=download&id=" +
+        encodeURIComponent(fileId)
     });
 
   } catch (error) {
-    console.error("Upload completion error:", error.message);
-    res.status(500).json({ error: "Could not complete file sharing." });
+    console.error("Complete upload error:", error.message);
+    res.status(500).json({
+      error: "Could not complete file sharing."
+    });
   }
 });
 
+
 app.listen(PORT, () => {
-  console.log("GIFT FILMS server running on port " + PORT);
+  console.log(
+    "GIFT FILMS server running on port " + PORT
+  );
 });
