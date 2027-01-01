@@ -2,7 +2,7 @@
 {
   "name": "gift-films-backend",
   "version": "1.0.0",
-  "description": "GIFT FILMS file transfer backend",
+  "description": "GIFT FILMS website backend",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -11,7 +11,6 @@
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "googleapis": "^144.0.0",
-    "multer": "^1.4.5-lts.1"
+    "socket.io": "^4.8.1"
   }
 }
-
