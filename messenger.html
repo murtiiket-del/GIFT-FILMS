@@ -1,1 +1,175 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101010">
+  <title>GIFT MESSENGER | GIFT FILMS</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #101010;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 20px;
+      background: #191919;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h2 { margin: 0; font-size: 20px; }
+    header a { color: white; text-decoration: none; }
+    main {
+      max-width: 500px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+    .panel {
+      background: #1b1b1b;
+      border: 1px solid #333;
+      padding: 24px;
+      border-radius: 14px;
+    }
+    h1 { text-align: center; }
+    p { color: #bbb; text-align: center; }
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 9px 0;
+      background: #101010;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      background: white;
+      color: #111;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    footer {
+      text-align: center;
+      color: #777;
+      padding: 25px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h2>GIFT MESSENGER</h2>
+    <a href="index.html">GIFT FILMS</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h1>Welcome to GIFT MESSENGER</h1>
+      <p>Connect and communicate with your people.</p>
+
+      <form id="authForm">
+        <input id="email" type="email" placeholder="Email address" required>
+        <input id="password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+
+        <button type="submit" id="signupBtn">Create Account</button>
+        <button type="button" id="loginBtn">Login</button>
+      </form>
+
+      <p id="status">Create an account or login to continue.</p>
+    </div>
+  </main>
+
+  <footer>© 2027 GIFT FILMS | GIFT MESSENGER</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBb2M6umORPs8Thmce8EXTJJxLmQZF1M3Q",
+      authDomain: "gift-messenger-ab79c.firebaseapp.com",
+      projectId: "gift-messenger-ab79c",
+      storageBucket: "gift-messenger-ab79c.firebasestorage.app",
+      messagingSenderId: "370028864155",
+      appId: "1:370028864155:web:ff99c8074ae583e784dc3e",
+      measurementId: "G-1VZ0L6E61G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const status = document.getElementById("status");
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      status.textContent = "Creating account...";
+
+      try {
+        const result = await createUserWithEmailAndPassword(
+          auth, email.value.trim(), password.value
+        );
+
+        await setDoc(doc(db, "users", result.user.uid), {
+          email: result.user.email,
+          createdAt: serverTimestamp()
+        });
+
+        status.textContent = "Account created successfully!";
+      } catch (error) {
+        status.textContent = "Error: " + error.message;
+      }
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      status.textContent = "Logging in...";
+
+      try {
+        const result = await signInWithEmailAndPassword(
+          auth, email.value.trim(), password.value
+        );
+        status.textContent = "Welcome! Logged in as " + result.user.email;
+      } catch (error) {
+        status.textContent = "Error: " + error.message;
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        status.textContent = "Signed in: " + user.email;
+      }
+    });
+  </script>
+</body>
+</html>
+
