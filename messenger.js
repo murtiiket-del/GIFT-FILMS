@@ -1,270 +1,208 @@
 
-import {
-  initializeApp,
-  getApps,
-  getApp
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { createClient } from
+  "https://esm.sh/@supabase/supabase-js@2";
 
-import {
-  getAuth,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+// SUPABASE CONFIGURATION
+const SUPABASE_URL =
+  "https://hsngybrkvxllaagxxjzx.supabase.co";
 
-import {
-  getFirestore,
-  collection,
-  doc,
-  getDocs,
-  setDoc,
-  addDoc,
-  query,
-  where,
-  orderBy,
-  onSnapshot,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const SUPABASE_KEY =
+  "sb_publishable_7DukvmVN0qkees4WlvxaMg_RaBrT7Tg";
 
-// FIREBASE CONFIGURATION
-const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "gift-messenger-ab79c.firebaseapp.com",
-  projectId: "gift-messenger-ab79c",
-  storageBucket: "gift-messenger-ab79c.firebasestorage.app",
-  messagingSenderId: "370028864155",
-  appId: "1:370028864155:web:ff99c8074ae583e784dc3e",
-  measurementId: "G-1VZ0L6E61G"
-};
-
-// INITIALIZE FIREBASE
-const app = getApps().length
-  ? getApp()
-  : initializeApp(firebaseConfig);
-
-const auth = getAuth(app);
-const db = getFirestore(app);
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let currentUser = null;
 let activeChat = null;
 let stopMessages = null;
 
-// CREATE MESSENGER
-function showMessenger() {
-  if (document.getElementById("giftMessengerApp")) return;
-
-  const root = document.createElement("section");
-  root.id = "giftMessengerApp";
-
-  root.style.cssText = `
-    max-width:650px;
-    margin:25px auto;
-    padding:20px;
-    background:#171717;
-    color:white;
-    border-radius:14px;
-    font-family:Arial,sans-serif;
-  `;
-
-  root.innerHTML = `
-    <h2>GIFT MESSENGER</h2>
-    <p id="gmUser"></p>
-
-    <button id="gmLogout">Logout</button>
-
-    <hr>
-
-    <h3>Find a user by email</h3>
-
-    <input
-      id="gmSearch"
-      type="email"
-      placeholder="Enter user's email"
-      style="width:70%;padding:10px"
-    >
-
-    <button id="gmFind">Find User</button>
-
-    <p id="gmStatus">Welcome to Gift Messenger.</p>
-
-    <hr>
-
-    <h3 id="gmChatTitle">Private Chat</h3>
-
-    <div
-      id="gmMessages"
-      style="
-        height:250px;
-        overflow-y:auto;
-        background:#090909;
-        padding:12px;
-        border-radius:8px;
-      "
-    ></div>
-
-    <form
-      id="gmSendForm"
-      style="display:flex;gap:8px;margin-top:12px"
-    >
-      <input
-        id="gmMessage"
-        type="text"
-        placeholder="Write a message..."
-        required
-        style="flex:1;min-width:0;padding:10px"
-      >
-
-      <button type="submit">Send</button>
-    </form>
-  `;
-
-  document.body.appendChild(root);
-
-  document.getElementById("gmLogout").onclick = () => {
-    signOut(auth).catch(showError);
-  };
-
-  document.getElementById("gmFind").onclick = findUser;
-  document.getElementById("gmSendForm").onsubmit = sendMessage;
-
-  const userLabel = document.getElementById("gmUser");
-  if (userLabel && currentUser) {
-    userLabel.textContent = "Signed in as " + currentUser.email;
-  }
-}
-
 // STATUS
 function status(message) {
-  const el = document.getElementById("gmStatus");
+  const el = document.getElementById("chatStatus");
   if (el) el.textContent = message;
 }
 
-// ERROR
-function showError(error) {
-  console.error("GIFT MESSENGER:", error);
+// CREATE OR UPDATE PROFILE
+async function saveProfile(user) {
+  const { error } = await supabase
+    .from("profiles")
+    .upsert(
+      { id: user.id },
+      { onConflict: "id" }
+    );
 
-  status(
-    "Error Code: " +
-    (error.code || "unknown") +
-    " | " +
-    error.message
-  );
+  if (error) throw error;
 }
 
-// FIND USER
-async function findUser() {
-  if (!currentUser) {
-    return status("Please login first.");
+// LOAD CHATS
+async function loadChats() {
+  const { data, error } = await supabase.rpc("get_my_chats");
+
+  if (error) throw error;
+
+  const list = document.getElementById("chatList");
+  if (!list) return;
+
+  list.replaceChildren();
+
+  if (!data || data.length === 0) {
+    const p = document.createElement("p");
+    p.textContent = "No chats yet. Search for a user by email.";
+    list.appendChild(p);
+    return;
   }
 
-  const email = document
-    .getElementById("gmSearch")
-    .value.trim().toLowerCase();
+  data.forEach(chat => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "chat-item";
+    button.textContent = chat.other_email || "Private Chat";
+
+    button.addEventListener("click", () => openChat(chat));
+
+    list.appendChild(button);
+  });
+}
+
+// FIND USER AND OPEN PRIVATE CHAT
+async function findUser(email) {
+  if (!currentUser) {
+    status("Please login first.");
+    return;
+  }
 
   if (!email) {
-    return status("Enter an email address.");
+    status("Enter an email address.");
+    return;
   }
 
-  if (email === currentUser.email.toLowerCase()) {
-    return status("You cannot chat with your own account.");
+  if (email.toLowerCase() === currentUser.email.toLowerCase()) {
+    status("You cannot chat with yourself.");
+    return;
   }
 
   try {
     status("Searching user...");
 
-    const usersSnapshot = await getDocs(
-      query(
-        collection(db, "users"),
-        where("email", "==", email)
-      )
+    const { data, error } = await supabase.rpc(
+      "create_private_chat",
+      { target_email: email }
     );
 
-    const match = usersSnapshot.docs.find(
-      item => item.id !== currentUser.uid
-    );
+    if (error) throw error;
 
-    if (!match) {
-      return status("User not found.");
+    await loadChats();
+
+    const { data: chats, error: listError } =
+      await supabase.rpc("get_my_chats");
+
+    if (listError) throw listError;
+
+    const chat = chats.find(item => item.chat_id === data);
+
+    if (!chat) {
+      status("Chat created, but could not load its details.");
+      return;
     }
 
-    const otherId = match.id;
-
-    const members = [
-      currentUser.uid,
-      otherId
-    ].sort();
-
-    const chatId = members.join("_");
-
-    status("Opening private chat...");
-
-    await setDoc(
-      doc(db, "chats", chatId),
-      {
-        members,
-        createdAt: serverTimestamp()
-      },
-      { merge: true }
-    );
-
-    activeChat = chatId;
-
-    document.getElementById("gmChatTitle").textContent =
-      "Private Chat with " + email;
-
-    status("Private chat opened successfully.");
-
-    listenMessages();
+    await openChat(chat);
 
   } catch (error) {
-    showError(error);
+    status("Error: " + error.message);
   }
 }
 
-// LISTEN TO MESSAGES
-function listenMessages() {
-  if (stopMessages) {
-    stopMessages();
+// OPEN CHAT
+async function openChat(chat) {
+  activeChat = chat.chat_id;
+
+  const title = document.getElementById("chatTitle");
+  if (title) {
+    title.textContent = chat.other_email || "Private Chat";
   }
 
-  const messagesRef = collection(
-    db,
-    "chats",
-    activeChat,
-    "messages"
-  );
+  const input = document.getElementById("messageInput");
+  const send = document.getElementById("sendButton");
 
-  const messageQuery = query(
-    messagesRef,
-    orderBy("createdAt")
-  );
+  if (input) input.disabled = false;
+  if (send) send.disabled = false;
 
-  stopMessages = onSnapshot(
-    messageQuery,
-    snapshot => {
-      const box = document.getElementById("gmMessages");
+  await loadMessages();
 
-      if (!box) return;
+  if (stopMessages) {
+    await supabase.removeChannel(stopMessages);
+  }
 
-      box.innerHTML = "";
+  stopMessages = supabase
+    .channel("messages-" + activeChat)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "messages",
+        filter: "chat_id=eq." + activeChat
+      },
+      () => loadMessages()
+    )
+    .subscribe();
 
-      snapshot.forEach(item => {
-        const data = item.data();
+  status("Connected to private chat.");
+}
 
-        const line = document.createElement("p");
+// LOAD MESSAGES
+async function loadMessages() {
+  if (!activeChat || !currentUser) return;
 
-        line.textContent =
-          (data.senderId === currentUser.uid
-            ? "You: "
-            : "Other: ") +
-          data.text;
+  const chatId = activeChat;
 
-        box.appendChild(line);
-      });
+  const { data, error } = await supabase
+    .from("messages")
+    .select("id, sender_id, body, created_at")
+    .eq("chat_id", chatId)
+    .order("created_at", { ascending: true });
 
-      box.scrollTop = box.scrollHeight;
-    },
-    showError
-  );
+  if (error) {
+    status("Message error: " + error.message);
+    return;
+  }
+
+  if (chatId !== activeChat) return;
+
+  const box = document.getElementById("chatBox");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  if (!data || data.length === 0) {
+    const p = document.createElement("p");
+    p.textContent = "No messages yet. Say hello!";
+    box.appendChild(p);
+    return;
+  }
+
+  data.forEach(item => {
+    const line = document.createElement("div");
+
+    line.className =
+      "bubble" +
+      (item.sender_id === currentUser.id ? " mine" : "");
+
+    const text = document.createElement("div");
+    text.textContent = item.body;
+
+    const time = document.createElement("small");
+    time.textContent =
+      new Date(item.created_at).toLocaleString();
+
+    line.append(text, time);
+    box.appendChild(line);
+  });
+
+  box.scrollTop = box.scrollHeight;
 }
 
 // SEND MESSAGE
@@ -272,54 +210,142 @@ async function sendMessage(event) {
   event.preventDefault();
 
   if (!currentUser) {
-    return status("Please login first.");
+    status("Please login first.");
+    return;
   }
 
   if (!activeChat) {
-    return status("Find a user first.");
+    status("Find a user first.");
+    return;
   }
 
-  const input = document.getElementById("gmMessage");
+  const input = document.getElementById("messageInput");
   const messageText = input.value.trim();
 
   if (!messageText) return;
 
   if (messageText.length > 5000) {
-    return status("Message is too long.");
+    status("Message is too long.");
+    return;
   }
 
+  const button = document.getElementById("sendButton");
+  button.disabled = true;
+
   try {
-    await addDoc(
-      collection(db, "chats", activeChat, "messages"),
-      {
-        senderId: currentUser.uid,
-        text: messageText,
-        createdAt: serverTimestamp()
-      }
-    );
+    const { error } = await supabase
+      .from("messages")
+      .insert({
+        chat_id: activeChat,
+        sender_id: currentUser.id,
+        body: messageText
+      });
+
+    if (error) throw error;
 
     input.value = "";
+    await loadMessages();
     status("Message sent successfully.");
 
   } catch (error) {
-    showError(error);
+    status("Send error: " + error.message);
+  } finally {
+    button.disabled = false;
   }
 }
 
-// AUTHENTICATION
-onAuthStateChanged(auth, user => {
+// LOGIN AND SIGNUP
+async function startMessenger(user) {
   currentUser = user;
 
-  if (user) {
-    showMessenger();
-  } else {
-    const root = document.getElementById("giftMessengerApp");
+  try {
+    await saveProfile(user);
 
-    if (root) root.remove();
+    const authArea = document.getElementById("authArea");
+    const appArea = document.getElementById("appArea");
 
-    if (stopMessages) stopMessages();
+    if (authArea) authArea.style.display = "none";
+    if (appArea) appArea.style.display = "block";
 
-    stopMessages = null;
-    activeChat = null;
+    const loggedUser = document.getElementById("loggedUser");
+    if (loggedUser) {
+      loggedUser.textContent = "Signed in as " + user.email;
+    }
+
+    await loadChats();
+
+  } catch (error) {
+    status("Setup error: " + error.message);
   }
+}
+
+// LOGOUT
+async function logout() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) status(error.message);
+}
+
+// EVENT LISTENERS
+document.addEventListener("DOMContentLoaded", async () => {
+
+  const newChatForm = document.getElementById("newChatForm");
+
+  if (newChatForm) {
+    newChatForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const email = document
+        .getElementById("targetEmail")
+        .value.trim().toLowerCase();
+
+      findUser(email);
+    });
+  }
+
+  const sendForm = document.getElementById("sendForm");
+
+  if (sendForm) {
+    sendForm.addEventListener("submit", sendMessage);
+  }
+
+  const logoutButton = document.getElementById("logoutButton");
+
+  if (logoutButton) {
+    logoutButton.addEventListener("click", logout);
+  }
+
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  if (data.session?.user) {
+    await startMessenger(data.session.user);
+  }
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    setTimeout(async () => {
+      if (session?.user) {
+        await startMessenger(session.user);
+      } else {
+        currentUser = null;
+        activeChat = null;
+
+        if (stopMessages) {
+          await supabase.removeChannel(stopMessages);
+          stopMessages = null;
+        }
+
+        const authArea = document.getElementById("authArea");
+        const appArea = document.getElementById("appArea");
+
+        if (authArea) authArea.style.display = "block";
+        if (appArea) appArea.style.display = "none";
+      }
+    }, 0);
+  });
+
 });
