@@ -177,46 +177,23 @@
     <a class="back-link" href="./index.html">
       ← Back to Gift Films
     </a>
+
   </main>
 
   <script type="module">
-    import {
-      initializeApp,
-      getApps,
-      getApp
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { createClient } from
+      "https://esm.sh/@supabase/supabase-js@2";
 
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    const SUPABASE_URL =
+      "https://hsngybrkvxllaagxxjzx.supabase.co";
 
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    const SUPABASE_KEY =
+      "sb_publishable_7DukvmVN0qkees4WlvxaMg_RaBrT7Tg";
 
-    const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "gift-messenger-ab79c.firebaseapp.com",
-      projectId: "gift-messenger-ab79c",
-      storageBucket: "gift-messenger-ab79c.firebasestorage.app",
-      messagingSenderId: "370028864155",
-      appId: "1:370028864155:web:ff99c8074ae583e784dc3e",
-      measurementId: "G-1VZ0L6E61G"
-    };
-
-    const app = getApps().length
-      ? getApp()
-      : initializeApp(firebaseConfig);
-
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
     let isSignup = false;
 
@@ -232,6 +209,20 @@
 
     function showMessage(text) {
       message.textContent = text;
+    }
+
+    async function saveProfile(user) {
+      const { error } = await supabase
+        .from("profiles")
+        .upsert(
+          { id: user.id },
+          { onConflict: "id" }
+        );
+
+      if (error) {
+        console.error("Profile error:", error);
+        showMessage("Profile error: " + error.message);
+      }
     }
 
     switchButton.addEventListener("click", () => {
@@ -262,34 +253,49 @@
       const email = document.getElementById("email")
         .value.trim().toLowerCase();
 
-      const password = document.getElementById("password").value;
+      const password =
+        document.getElementById("password").value;
 
       submitButton.disabled = true;
       showMessage("Please wait...");
 
       try {
         if (isSignup) {
-          const result = await createUserWithEmailAndPassword(
-            auth,
+          const { data, error } = await supabase.auth.signUp({
             email,
             password
-          );
-
-          await setDoc(doc(db, "users", result.user.uid), {
-            email: result.user.email.toLowerCase(),
-            createdAt: serverTimestamp()
           });
 
-          showMessage("Account created successfully.");
+          if (error) throw error;
+
+          if (data.session && data.user) {
+            await saveProfile(data.user);
+            showMessage("Account created successfully.");
+          } else {
+            showMessage(
+              "Account created. Please check your email to confirm your account, then login."
+            );
+          }
 
         } else {
-          await signInWithEmailAndPassword(auth, email, password);
+          const { data, error } =
+            await supabase.auth.signInWithPassword({
+              email,
+              password
+            });
+
+          if (error) throw error;
+
+          if (data.user) {
+            await saveProfile(data.user);
+          }
+
           showMessage("Login successful.");
         }
 
       } catch (error) {
         console.error(error);
-        showMessage("Error: " + error.code + " | " + error.message);
+        showMessage("Error: " + error.message);
 
       } finally {
         submitButton.disabled = false;
@@ -298,14 +304,16 @@
 
     document.getElementById("logoutButton")
       .addEventListener("click", async () => {
-        try {
-          await signOut(auth);
-        } catch (error) {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
           showMessage(error.message);
         }
       });
 
-    onAuthStateChanged(auth, user => {
+    supabase.auth.onAuthStateChange((event, session) => {
+      const user = session?.user;
+
       if (user) {
         authArea.style.display = "none";
         messengerArea.style.display = "block";
@@ -313,13 +321,26 @@
         document.getElementById("loggedUser").textContent =
           "Signed in as " + user.email;
 
+        if (event === "SIGNED_IN") {
+          saveProfile(user);
+        }
+
       } else {
         authArea.style.display = "block";
         messengerArea.style.display = "none";
       }
     });
-  </script>
 
-  <script type="module" src="./messenger.js"></script>
+    const { data: { session } } =
+      await supabase.auth.getSession();
+
+    if (session?.user) {
+      authArea.style.display = "none";
+      messengerArea.style.display = "block";
+
+      document.getElementById("loggedUser").textContent =
+        "Signed in as " + session.user.email;
+    }
+  </script>
 </body>
 </html>
