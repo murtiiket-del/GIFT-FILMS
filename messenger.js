@@ -21,6 +21,7 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
   apiKey: "PASTE_YOUR_EXISTING_FIREBASE_WEB_API_KEY_HERE",
   authDomain: "gift-messenger-ab79c.firebaseapp.com",
@@ -42,7 +43,7 @@ let currentUser = null;
 let activeChat = null;
 let stopMessages = null;
 
-// CREATE MESSENGER UI
+// CREATE MESSENGER
 function showMessenger() {
   if (document.getElementById("giftMessengerApp")) return;
 
@@ -61,7 +62,6 @@ function showMessenger() {
 
   root.innerHTML = `
     <h2>GIFT MESSENGER</h2>
-
     <p id="gmUser"></p>
 
     <button id="gmLogout">Logout</button>
@@ -123,18 +123,15 @@ function showMessenger() {
   document.getElementById("gmSendForm").onsubmit = sendMessage;
 }
 
-// STATUS MESSAGE
+// STATUS
 function status(message) {
   const el = document.getElementById("gmStatus");
-
-  if (el) {
-    el.textContent = message;
-  }
+  if (el) el.textContent = message;
 }
 
-// ERROR HANDLER
+// ERROR
 function showError(error) {
-  console.error("GIFT MESSENGER ERROR:", error);
+  console.error("GIFT MESSENGER:", error);
 
   status(
     "Error Code: " +
@@ -144,7 +141,7 @@ function showError(error) {
   );
 }
 
-// FIND USER AND OPEN CHAT
+// FIND USER
 async function findUser() {
   if (!currentUser) {
     return status("Please login first.");
@@ -161,7 +158,7 @@ async function findUser() {
   try {
     status("STEP 1: Searching user...");
 
-    const users = await getDocs(
+    const usersSnapshot = await getDocs(
       query(
         collection(db, "users"),
         where("email", "==", email)
@@ -170,7 +167,7 @@ async function findUser() {
 
     status("STEP 2: Checking user...");
 
-    const match = users.docs.find(
+    const match = usersSnapshot.docs.find(
       item => item.id !== currentUser.uid
     );
 
@@ -189,7 +186,6 @@ async function findUser() {
 
     status("STEP 3: Opening private chat...");
 
-    // No getDoc read. Create or merge directly.
     await setDoc(
       doc(db, "chats", chatId),
       {
@@ -209,18 +205,11 @@ async function findUser() {
     listenMessages();
 
   } catch (error) {
-    console.error("Messenger error:", error);
-
-    status(
-      "ERROR AT: " +
-      (error.code || "unknown") +
-      " | " +
-      error.message
-    );
+    showError(error);
   }
 }
 
-// LISTEN TO CHAT MESSAGES
+// LISTEN TO MESSAGES
 function listenMessages() {
   if (stopMessages) {
     stopMessages();
@@ -282,7 +271,6 @@ async function sendMessage(event) {
   }
 
   const input = document.getElementById("gmMessage");
-
   const messageText = input.value.trim();
 
   if (!messageText) return;
@@ -307,7 +295,6 @@ async function sendMessage(event) {
     );
 
     input.value = "";
-
     status("Message sent successfully.");
 
   } catch (error) {
@@ -315,7 +302,7 @@ async function sendMessage(event) {
   }
 }
 
-// FIREBASE AUTHENTICATION
+// AUTHENTICATION
 onAuthStateChanged(auth, user => {
   currentUser = user;
 
@@ -328,13 +315,9 @@ onAuthStateChanged(auth, user => {
   } else {
     const root = document.getElementById("giftMessengerApp");
 
-    if (root) {
-      root.remove();
-    }
+    if (root) root.remove();
 
-    if (stopMessages) {
-      stopMessages();
-    }
+    if (stopMessages) stopMessages();
 
     stopMessages = null;
     activeChat = null;
