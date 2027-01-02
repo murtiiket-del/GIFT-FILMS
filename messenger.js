@@ -124,8 +124,12 @@ function showMessenger() {
   };
 
   document.getElementById("gmFind").onclick = findUser;
-
   document.getElementById("gmSendForm").onsubmit = sendMessage;
+
+  const userLabel = document.getElementById("gmUser");
+  if (userLabel && currentUser) {
+    userLabel.textContent = "Signed in as " + currentUser.email;
+  }
 }
 
 // STATUS
@@ -286,12 +290,7 @@ async function sendMessage(event) {
 
   try {
     await addDoc(
-      collection(
-        db,
-        "chats",
-        activeChat,
-        "messages"
-      ),
+      collection(db, "chats", activeChat, "messages"),
       {
         senderId: currentUser.uid,
         text: messageText,
@@ -313,13 +312,6 @@ onAuthStateChanged(auth, user => {
 
   if (user) {
     showMessenger();
-
-    const userLabel = document.getElementById("gmUser");
-
-    if (userLabel) {
-      userLabel.textContent = "Signed in as " + user.email;
-    }
-
   } else {
     const root = document.getElementById("giftMessengerApp");
 
