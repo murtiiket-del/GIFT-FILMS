@@ -1,10 +1,12 @@
 
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
 import {
   getAuth,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
 import {
   getFirestore,
   collection,
@@ -30,7 +32,10 @@ const firebaseConfig = {
   measurementId: "G-1VZ0L6E61G"
 };
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 const db = getFirestore(app);
 
@@ -43,125 +48,264 @@ function showMessenger() {
 
   const root = document.createElement("section");
   root.id = "giftMessengerApp";
-  root.style.cssText = "max-width:650px;margin:25px auto;padding:20px;background:#171717;color:white;border-radius:14px;font-family:Arial";
+
+  root.style.cssText = `
+    max-width:650px;
+    margin:25px auto;
+    padding:20px;
+    background:#171717;
+    color:white;
+    border-radius:14px;
+    font-family:Arial,sans-serif;
+  `;
 
   root.innerHTML = `
     <h2>GIFT MESSENGER</h2>
+
     <p id="gmUser"></p>
+
     <button id="gmLogout">Logout</button>
+
     <hr>
+
     <h3>Find a user by email</h3>
-    <input id="gmSearch" type="email" placeholder="Enter user's email">
+
+    <input
+      id="gmSearch"
+      type="email"
+      placeholder="Enter user's email"
+      style="width:100%;padding:12px;margin:8px 0"
+    >
+
     <button id="gmFind">Find User</button>
-    <p id="gmStatus"></p>
+
+    <p id="gmStatus">Welcome to Gift Messenger.</p>
+
     <div id="gmChats"></div>
+
     <hr>
+
     <h3 id="gmChatTitle">Private Chat</h3>
-    <div id="gmMessages" style="height:250px;overflow-y:auto;background:#090909;padding:12px;border-radius:8px"></div>
-    <form id="gmSendForm" style="display:flex;gap:8px;margin-top:12px">
-      <input id="gmMessage" placeholder="Write a message..." required style="flex:1;min-width:0">
+
+    <div
+      id="gmMessages"
+      style="
+        height:250px;
+        overflow-y:auto;
+        background:#090909;
+        padding:12px;
+        border-radius:8px;
+      "
+    ></div>
+
+    <form
+      id="gmSendForm"
+      style="display:flex;gap:8px;margin-top:12px"
+    >
+      <input
+        id="gmMessage"
+        placeholder="Write a message..."
+        required
+        style="flex:1;min-width:0;padding:12px"
+      >
+
       <button type="submit">Send</button>
     </form>
   `;
 
   document.body.appendChild(root);
 
-  document.getElementById("gmLogout").onclick = () => signOut(auth);
+  document.getElementById("gmLogout").onclick = () => {
+    signOut(auth).catch(error => showError(error));
+  };
 
   document.getElementById("gmFind").onclick = findUser;
+
   document.getElementById("gmSendForm").onsubmit = sendMessage;
 }
 
 function status(message) {
   const el = document.getElementById("gmStatus");
-  if (el) el.textContent = message;
+
+  if (el) {
+    el.textContent = message;
+  }
+}
+
+function showError(error) {
+  console.error("GIFT MESSENGER ERROR:", error);
+
+  status(
+    "Error Code: " +
+    (error.code || "unknown") +
+    " | " +
+    error.message
+  );
 }
 
 async function findUser() {
-  const email = document.getElementById("gmSearch").value.trim().toLowerCase();
-  if (!email) return status("Enter an email address.");
+  if (!currentUser) {
+    return status("Please login first.");
+  }
 
-  status("Searching...");
+  const emailInput = document.getElementById("gmSearch");
+
+  const email = emailInput.value.trim().toLowerCase();
+
+  if (!email) {
+    return status("Enter an email address.");
+  }
+
+  status("Searching for user...");
 
   try {
-    const users = await getDocs(
-      query(collection(db, "users"), where("email", "==", email))
+    const usersRef = collection(db, "users");
+
+    const userQuery = query(
+      usersRef,
+      where("email", "==", email)
     );
 
-    const match = users.docs.find(item => item.id !== currentUser.uid);
+    const usersSnapshot = await getDocs(userQuery);
 
-    if (!match) return status("User not found.");
+    const match = usersSnapshot.docs.find(
+      item => item.id !== currentUser.uid
+    );
+
+    if (!match) {
+      return status(
+        "User not found. Check the email and account registration."
+      );
+    }
 
     const otherId = match.id;
-    const chatId = [currentUser.uid, otherId].sort().join("_");
-    const chatRef = doc(db, "chats", chatId);
-    const chatSnap = await getDoc(chatRef);
 
-    if (!chatSnap.exists()) {
+    const chatId = [
+      currentUser.uid,
+      otherId
+    ].sort().join("_");
+
+    const chatRef = doc(db, "chats", chatId);
+
+    const chatSnapshot = await getDoc(chatRef);
+
+    if (!chatSnapshot.exists()) {
       await setDoc(chatRef, {
-        members: [currentUser.uid, otherId],
+        members: [
+          currentUser.uid,
+          otherId
+        ],
         createdAt: serverTimestamp()
       });
     }
 
     activeChat = chatId;
-    document.getElementById("gmChatTitle").textContent =
-      "Chat with " + email;
 
-    status("Private chat opened.");
+    document.getElementById("gmChatTitle").textContent =
+      "Private Chat with " + email;
+
+    status("Private chat opened successfully.");
+
     listenMessages();
+
   } catch (error) {
-    status("Error: " + error.message);
+    showError(error);
   }
 }
 
 function listenMessages() {
-  if (stopMessages) stopMessages();
+  if (!activeChat) return;
 
-  const messages = collection(db, "chats", activeChat, "messages");
-  const messageQuery = query(messages, orderBy("createdAt"));
+  if (stopMessages) {
+    stopMessages();
+  }
 
-  stopMessages = onSnapshot(messageQuery, snapshot => {
-    const box = document.getElementById("gmMessages");
-    box.innerHTML = "";
+  const messagesRef = collection(
+    db,
+    "chats",
+    activeChat,
+    "messages"
+  );
 
-    snapshot.forEach(item => {
-      const data = item.data();
-      const line = document.createElement("p");
-      line.textContent =
-        (data.senderId === currentUser.uid ? "You: " : "Other: ") +
-        data.text;
-      box.appendChild(line);
-    });
+  const messageQuery = query(
+    messagesRef,
+    orderBy("createdAt")
+  );
 
-    box.scrollTop = box.scrollHeight;
-  }, error => status("Message error: " + error.message));
+  stopMessages = onSnapshot(
+    messageQuery,
+    snapshot => {
+      const box = document.getElementById("gmMessages");
+
+      if (!box) return;
+
+      box.innerHTML = "";
+
+      snapshot.forEach(item => {
+        const data = item.data();
+
+        const line = document.createElement("p");
+
+        line.textContent =
+          (data.senderId === currentUser.uid
+            ? "You: "
+            : "Other: ") +
+          data.text;
+
+        box.appendChild(line);
+      });
+
+      box.scrollTop = box.scrollHeight;
+
+    },
+    error => {
+      showError(error);
+    }
+  );
 }
 
 async function sendMessage(event) {
   event.preventDefault();
 
-  if (!activeChat) return status("Find a user first.");
+  if (!currentUser) {
+    return status("Please login first.");
+  }
+
+  if (!activeChat) {
+    return status("Find a user first.");
+  }
 
   const input = document.getElementById("gmMessage");
-  const text = input.value.trim();
 
-  if (!text) return;
+  const messageText = input.value.trim();
+
+  if (!messageText) return;
+
+  if (messageText.length > 5000) {
+    return status("Message is too long.");
+  }
 
   try {
     await addDoc(
-      collection(db, "chats", activeChat, "messages"),
+      collection(
+        db,
+        "chats",
+        activeChat,
+        "messages"
+      ),
       {
         senderId: currentUser.uid,
-        text,
+        text: messageText,
         createdAt: serverTimestamp()
       }
     );
 
     input.value = "";
-    status("Message sent.");
+
+    status("Message sent successfully.");
+
   } catch (error) {
-    status("Send error: " + error.message);
+    showError(error);
   }
 }
 
@@ -170,12 +314,25 @@ onAuthStateChanged(auth, user => {
 
   if (user) {
     showMessenger();
-    document.getElementById("gmUser").textContent =
-      "Signed in as " + user.email;
+
+    const userLabel = document.getElementById("gmUser");
+
+    if (userLabel) {
+      userLabel.textContent =
+        "Signed in as " + user.email;
+    }
+
   } else {
     const root = document.getElementById("giftMessengerApp");
-    if (root) root.remove();
-    if (stopMessages) stopMessages();
+
+    if (root) {
+      root.remove();
+    }
+
+    if (stopMessages) {
+      stopMessages();
+    }
+
     stopMessages = null;
     activeChat = null;
   }
