@@ -1,5 +1,9 @@
 
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+  initializeApp,
+  getApps,
+  getApp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
 import {
   getAuth,
@@ -23,7 +27,7 @@ import {
 
 // FIREBASE CONFIGURATION
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_EXISTING_FIREBASE_WEB_API_KEY_HERE",
+  apiKey: "YOUR_FIREBASE_API_KEY",
   authDomain: "gift-messenger-ab79c.firebaseapp.com",
   projectId: "gift-messenger-ab79c",
   storageBucket: "gift-messenger-ab79c.firebasestorage.app",
@@ -32,6 +36,7 @@ const firebaseConfig = {
   measurementId: "G-1VZ0L6E61G"
 };
 
+// INITIALIZE FIREBASE
 const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
@@ -155,8 +160,12 @@ async function findUser() {
     return status("Enter an email address.");
   }
 
+  if (email === currentUser.email.toLowerCase()) {
+    return status("You cannot chat with your own account.");
+  }
+
   try {
-    status("STEP 1: Searching user...");
+    status("Searching user...");
 
     const usersSnapshot = await getDocs(
       query(
@@ -164,8 +173,6 @@ async function findUser() {
         where("email", "==", email)
       )
     );
-
-    status("STEP 2: Checking user...");
 
     const match = usersSnapshot.docs.find(
       item => item.id !== currentUser.uid
@@ -184,12 +191,12 @@ async function findUser() {
 
     const chatId = members.join("_");
 
-    status("STEP 3: Opening private chat...");
+    status("Opening private chat...");
 
     await setDoc(
       doc(db, "chats", chatId),
       {
-        members: members,
+        members,
         createdAt: serverTimestamp()
       },
       { merge: true }
@@ -229,7 +236,6 @@ function listenMessages() {
 
   stopMessages = onSnapshot(
     messageQuery,
-
     snapshot => {
       const box = document.getElementById("gmMessages");
 
@@ -253,7 +259,6 @@ function listenMessages() {
 
       box.scrollTop = box.scrollHeight;
     },
-
     showError
   );
 }
@@ -309,8 +314,11 @@ onAuthStateChanged(auth, user => {
   if (user) {
     showMessenger();
 
-    document.getElementById("gmUser").textContent =
-      "Signed in as " + user.email;
+    const userLabel = document.getElementById("gmUser");
+
+    if (userLabel) {
+      userLabel.textContent = "Signed in as " + user.email;
+    }
 
   } else {
     const root = document.getElementById("giftMessengerApp");
