@@ -2,345 +2,447 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101010">
-  <meta name="description" content="GIFT MESSENGER - Private messaging by Gift Films">
-  <title>GIFT MESSENGER | Gift Films</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="GIFT MESSENGER - Private messaging by Gift Films">
+<title>GIFT MESSENGER | Gift Films</title>
 
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #090909;
-      color: #f5f5f5;
-      font-family: Arial, Helvetica, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 440px;
-      background: #171717;
-      border: 1px solid #333;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 15px 40px #0008;
-    }
-
-    .brand {
-      text-align: center;
-      margin-bottom: 25px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 27px;
-      letter-spacing: 2px;
-    }
-
-    .brand span {
-      color: #aaa;
-      font-size: 12px;
-    }
-
-    h2 {
-      font-size: 20px;
-      margin-bottom: 20px;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      margin-bottom: 12px;
-      border: 1px solid #444;
-      border-radius: 8px;
-      background: #090909;
-      color: white;
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus { border-color: #fff; }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 13px 18px;
-      background: white;
-      color: #111;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    .main-button {
-      width: 100%;
-      margin-top: 5px;
-    }
-
-    .switch {
-      text-align: center;
-      margin-top: 20px;
-      color: #aaa;
-      font-size: 14px;
-    }
-
-    .switch button {
-      background: transparent;
-      color: white;
-      padding: 5px;
-    }
-
-    #message {
-      color: #ddd;
-      font-size: 13px;
-      min-height: 20px;
-      margin-top: 15px;
-      overflow-wrap: anywhere;
-    }
-
-    #messengerArea { display: none; }
-
-    .back-link {
-      display: block;
-      text-align: center;
-      color: #aaa;
-      text-decoration: none;
-      margin-top: 20px;
-      font-size: 13px;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:#fff;
+ font-family:Arial,Helvetica,sans-serif;
+ min-height:100vh;padding:15px;
+}
+.container{max-width:850px;margin:20px auto}
+.brand{text-align:center;margin:20px 0 25px}
+.brand h1{margin:0;font-size:30px;letter-spacing:2px}
+.brand span{color:#aaa;font-size:12px}
+.panel{
+ background:#171717;border:1px solid #333;
+ border-radius:14px;padding:22px;margin-bottom:15px;
+}
+h2{font-size:20px;margin-top:0}
+input{
+ width:100%;padding:13px;margin:7px 0;
+ border:1px solid #444;border-radius:8px;
+ background:#090909;color:white;font-size:15px;
+}
+button{
+ border:0;border-radius:8px;padding:12px 16px;
+ background:#fff;color:#111;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.main-button{width:100%;margin-top:8px}
+.switch{text-align:center;color:#aaa;margin-top:18px}
+.switch button{background:transparent;color:white}
+#message{font-size:13px;color:#ddd;overflow-wrap:anywhere}
+#authArea{max-width:440px;margin:auto}
+#appArea{display:none}
+.topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.topbar button{background:#333;color:white}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:15px}
+.chat-list{max-height:430px;overflow-y:auto}
+.chat-item{
+ display:block;width:100%;text-align:left;
+ background:#252525;color:white;margin:6px 0;
+ overflow-wrap:anywhere;
+}
+.chat-item.active{background:#444}
+#chatBox{
+ height:350px;overflow-y:auto;background:#090909;
+ border:1px solid #333;border-radius:10px;padding:12px;
+ display:flex;flex-direction:column;gap:10px;
+}
+.bubble{
+ max-width:85%;padding:10px 13px;border-radius:12px;
+ background:#292929;overflow-wrap:anywhere;
+}
+.bubble.mine{align-self:flex-end;background:#eee;color:#111}
+.bubble small{display:block;font-size:10px;opacity:.65;margin-top:5px}
+.send-row{display:flex;gap:8px;margin-top:10px}
+.send-row input{flex:1;min-width:0}
+.send-row button{margin-top:7px}
+.back-link{
+ display:block;text-align:center;color:#aaa;
+ text-decoration:none;margin:20px;font-size:13px
+}
+.status{font-size:12px;color:#aaa}
+@media(max-width:650px){
+ .layout{grid-template-columns:1fr}
+ .chat-list{max-height:180px}
+ #chatBox{height:320px}
+ .panel{padding:15px}
+}
+</style>
 </head>
 
 <body>
-  <main class="container">
+<div class="container">
 
-    <div class="brand">
-      <h1>GIFT MESSENGER</h1>
-      <span>POWERED BY GIFT FILMS</span>
-    </div>
+<header class="brand">
+ <h1>GIFT MESSENGER</h1>
+ <span>POWERED BY GIFT FILMS</span>
+</header>
 
-    <section id="authArea">
-      <h2 id="formTitle">Welcome Back</h2>
+<section id="authArea" class="panel">
+ <h2 id="formTitle">Welcome Back</h2>
+ <form id="authForm">
+  <input id="email" type="email" placeholder="Email address" required>
+  <input id="password" type="password" placeholder="Password" minlength="6" required>
+  <button id="submitButton" class="main-button" type="submit">Login</button>
+ </form>
+ <div class="switch">
+  <span id="switchText">Don't have an account?</span>
+  <button id="switchButton" type="button">Sign Up</button>
+ </div>
+ <p id="authMessage"></p>
+</section>
 
-      <form id="authForm">
-        <input
-          id="email"
-          type="email"
-          placeholder="Email address"
-          autocomplete="email"
-          required
-        >
+<section id="appArea">
+ <div class="panel topbar">
+  <div>
+   <strong>GIFT MESSENGER</strong>
+   <div id="loggedUser" class="status"></div>
+  </div>
+  <button id="logoutButton">Logout</button>
+ </div>
 
-        <input
-          id="password"
-          type="password"
-          placeholder="Password"
-          autocomplete="current-password"
-          minlength="6"
-          required
-        >
+ <div class="panel">
+  <h2>Start a Private Chat</h2>
+  <form id="newChatForm">
+   <input id="targetEmail" type="email" placeholder="Enter person's account email" required>
+   <button id="newChatButton" type="submit">Find & Start Chat</button>
+  </form>
+  <p id="chatMessage" class="status"></p>
+ </div>
 
-        <button id="submitButton" class="main-button" type="submit">
-          Login
-        </button>
-      </form>
+ <div class="layout">
+  <aside class="panel">
+   <h2>Your Chats</h2>
+   <div id="chatList" class="chat-list">
+    <p class="status">Loading chats...</p>
+   </div>
+  </aside>
 
-      <div class="switch">
-        <span id="switchText">Don't have an account?</span>
-        <button id="switchButton" type="button">Sign Up</button>
-      </div>
+  <main class="panel">
+   <h2 id="chatTitle">Select a chat</h2>
+   <p id="chatStatus" class="status">Choose a person to start messaging.</p>
 
-      <p id="message"></p>
-    </section>
+   <div id="chatBox">
+    <p class="status">Your messages will appear here.</p>
+   </div>
 
-    <section id="messengerArea">
-      <h2>Welcome to GIFT MESSENGER</h2>
-      <p id="loggedUser"></p>
-      <p>Your private messaging area is ready.</p>
-
-      <button id="logoutButton" class="main-button">
-        Logout
-      </button>
-    </section>
-
-    <a class="back-link" href="./index.html">
-      ← Back to Gift Films
-    </a>
-
+   <form id="sendForm" class="send-row">
+    <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off" disabled required>
+    <button id="sendButton" type="submit" disabled>Send</button>
+   </form>
   </main>
+ </div>
+</section>
 
-  <script type="module">
-    import { createClient } from
-      "https://esm.sh/@supabase/supabase-js@2";
+<a class="back-link" href="./index.html">← Back to Gift Films</a>
+</div>
 
-    const SUPABASE_URL =
-      "https://hsngybrkvxllaagxxjzx.supabase.co";
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const SUPABASE_KEY =
-      "sb_publishable_7DukvmVN0qkees4WlvxaMg_RaBrT7Tg";
+const SUPABASE_URL = "https://hsngybrkvxllaagxxjzx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7DukvmVN0qkees4WlvxaMg_RaBrT7Tg";
 
-    const supabase = createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let isSignup = false;
+const $ = id => document.getElementById(id);
 
-    const authArea = document.getElementById("authArea");
-    const messengerArea = document.getElementById("messengerArea");
-    const authForm = document.getElementById("authForm");
-    const message = document.getElementById("message");
+let currentUser = null;
+let currentChatId = null;
+let realtimeChannel = null;
+let isSignup = false;
+let chatCache = [];
 
-    const formTitle = document.getElementById("formTitle");
-    const submitButton = document.getElementById("submitButton");
-    const switchButton = document.getElementById("switchButton");
-    const switchText = document.getElementById("switchText");
+function showAuthMessage(text) {
+ $("authMessage").textContent = text;
+}
 
-    function showMessage(text) {
-      message.textContent = text;
-    }
+function showChatMessage(text) {
+ $("chatMessage").textContent = text;
+}
 
-    async function saveProfile(user) {
-      const { error } = await supabase
-        .from("profiles")
-        .upsert(
-          { id: user.id },
-          { onConflict: "id" }
-        );
+async function saveProfile(user) {
+ const { error } = await supabase
+  .from("profiles")
+  .upsert({ id:user.id }, { onConflict:"id" });
 
-      if (error) {
-        console.error("Profile error:", error);
-        showMessage("Profile error: " + error.message);
-      }
-    }
+ if (error) console.error("Profile:", error.message);
+}
 
-    switchButton.addEventListener("click", () => {
-      isSignup = !isSignup;
+$("switchButton").addEventListener("click", () => {
+ isSignup = !isSignup;
+ $("formTitle").textContent = isSignup ? "Create Account" : "Welcome Back";
+ $("submitButton").textContent = isSignup ? "Create Account" : "Login";
+ $("switchText").textContent = isSignup
+  ? "Already have an account?"
+  : "Don't have an account?";
+ $("switchButton").textContent = isSignup ? "Login" : "Sign Up";
+ showAuthMessage("");
+});
 
-      formTitle.textContent = isSignup
-        ? "Create Account"
-        : "Welcome Back";
+$("authForm").addEventListener("submit", async event => {
+ event.preventDefault();
 
-      submitButton.textContent = isSignup
-        ? "Create Account"
-        : "Login";
+ const email = $("email").value.trim().toLowerCase();
+ const password = $("password").value;
 
-      switchText.textContent = isSignup
-        ? "Already have an account?"
-        : "Don't have an account?";
+ $("submitButton").disabled = true;
+ showAuthMessage("Please wait...");
 
-      switchButton.textContent = isSignup
-        ? "Login"
-        : "Sign Up";
+ try {
+  if (isSignup) {
+   const { data, error } = await supabase.auth.signUp({ email, password });
+   if (error) throw error;
 
-      showMessage("");
-    });
+   if (data.session && data.user) {
+    await saveProfile(data.user);
+    showAuthMessage("Account created successfully.");
+   } else {
+    showAuthMessage("Account created. Check your email to confirm, then login.");
+   }
+  } else {
+   const { data, error } = await supabase.auth.signInWithPassword({
+    email, password
+   });
+   if (error) throw error;
+   if (data.user) await saveProfile(data.user);
+   showAuthMessage("Login successful.");
+  }
+ } catch (error) {
+  showAuthMessage("Error: " + error.message);
+ } finally {
+  $("submitButton").disabled = false;
+ }
+});
 
-    authForm.addEventListener("submit", async event => {
-      event.preventDefault();
+async function loadChats() {
+ const { data, error } = await supabase.rpc("get_my_chats");
 
-      const email = document.getElementById("email")
-        .value.trim().toLowerCase();
+ if (error) {
+  $("chatList").textContent = "Could not load chats: " + error.message;
+  return;
+ }
 
-      const password =
-        document.getElementById("password").value;
+ chatCache = data || [];
+ const list = $("chatList");
+ list.replaceChildren();
 
-      submitButton.disabled = true;
-      showMessage("Please wait...");
+ if (!chatCache.length) {
+  const p = document.createElement("p");
+  p.className = "status";
+  p.textContent = "No chats yet. Enter someone's email above.";
+  list.appendChild(p);
+  return;
+ }
 
-      try {
-        if (isSignup) {
-          const { data, error } = await supabase.auth.signUp({
-            email,
-            password
-          });
+ chatCache.forEach(chat => {
+  const button = document.createElement("button");
+  button.className = "chat-item" +
+   (chat.chat_id === currentChatId ? " active" : "");
+  button.textContent = chat.other_email || "Private chat";
+  button.addEventListener("click", () => openChat(chat));
+  list.appendChild(button);
+ });
+}
 
-          if (error) throw error;
+$("newChatForm").addEventListener("submit", async event => {
+ event.preventDefault();
 
-          if (data.session && data.user) {
-            await saveProfile(data.user);
-            showMessage("Account created successfully.");
-          } else {
-            showMessage(
-              "Account created. Please check your email to confirm your account, then login."
-            );
-          }
+ const email = $("targetEmail").value.trim().toLowerCase();
+ $("newChatButton").disabled = true;
+ showChatMessage("Searching for account...");
 
-        } else {
-          const { data, error } =
-            await supabase.auth.signInWithPassword({
-              email,
-              password
-            });
+ try {
+  const { data, error } = await supabase.rpc("create_private_chat", {
+   target_email: email
+  });
 
-          if (error) throw error;
+  if (error) throw error;
 
-          if (data.user) {
-            await saveProfile(data.user);
-          }
+  $("targetEmail").value = "";
+  showChatMessage("Private chat is ready.");
 
-          showMessage("Login successful.");
-        }
+  await loadChats();
 
-      } catch (error) {
-        console.error(error);
-        showMessage("Error: " + error.message);
+  const chat = chatCache.find(item => item.chat_id === data);
+  if (chat) await openChat(chat);
+ } catch (error) {
+  showChatMessage("Error: " + error.message);
+ } finally {
+  $("newChatButton").disabled = false;
+ }
+});
 
-      } finally {
-        submitButton.disabled = false;
-      }
-    });
+async function openChat(chat) {
+ currentChatId = chat.chat_id;
+ $("chatTitle").textContent = chat.other_email || "Private Chat";
+ $("chatStatus").textContent = "Loading messages...";
+ $("messageInput").disabled = false;
+ $("sendButton").disabled = false;
 
-    document.getElementById("logoutButton")
-      .addEventListener("click", async () => {
-        const { error } = await supabase.auth.signOut();
+ await loadChats();
+ await loadMessages();
 
-        if (error) {
-          showMessage(error.message);
-        }
-      });
+ if (realtimeChannel) {
+  await supabase.removeChannel(realtimeChannel);
+ }
 
-    supabase.auth.onAuthStateChange((event, session) => {
-      const user = session?.user;
+ realtimeChannel = supabase
+  .channel("messages-" + currentChatId)
+  .on(
+   "postgres_changes",
+   {
+    event:"INSERT",
+    schema:"public",
+    table:"messages",
+    filter:"chat_id=eq." + currentChatId
+   },
+   () => {
+    if (currentChatId === chat.chat_id) loadMessages();
+   }
+  )
+  .subscribe(status => {
+   if (status === "SUBSCRIBED") {
+    $("chatStatus").textContent = "Connected";
+   }
+  });
+}
 
-      if (user) {
-        authArea.style.display = "none";
-        messengerArea.style.display = "block";
+async function loadMessages() {
+ if (!currentChatId) return;
 
-        document.getElementById("loggedUser").textContent =
-          "Signed in as " + user.email;
+ const chatId = currentChatId;
 
-        if (event === "SIGNED_IN") {
-          saveProfile(user);
-        }
+ const { data, error } = await supabase
+  .from("messages")
+  .select("id,chat_id,sender_id,body,created_at")
+  .eq("chat_id", chatId)
+  .order("created_at", { ascending:true });
 
-      } else {
-        authArea.style.display = "block";
-        messengerArea.style.display = "none";
-      }
-    });
+ if (error) {
+  $("chatStatus").textContent = "Message error: " + error.message;
+  return;
+ }
 
-    const { data: { session } } =
-      await supabase.auth.getSession();
+ if (chatId !== currentChatId) return;
 
-    if (session?.user) {
-      authArea.style.display = "none";
-      messengerArea.style.display = "block";
+ const box = $("chatBox");
+ box.replaceChildren();
 
-      document.getElementById("loggedUser").textContent =
-        "Signed in as " + session.user.email;
-    }
-  </script>
+ if (!data || !data.length) {
+  const p = document.createElement("p");
+  p.className = "status";
+  p.textContent = "No messages yet. Say hello!";
+  box.appendChild(p);
+  return;
+ }
+
+ data.forEach(msg => {
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" +
+   (msg.sender_id === currentUser.id ? " mine" : "");
+
+  const body = document.createElement("div");
+  body.textContent = msg.body;
+
+  const time = document.createElement("small");
+  time.textContent = new Date(msg.created_at).toLocaleString();
+
+  bubble.append(body, time);
+  box.appendChild(bubble);
+ });
+
+ box.scrollTop = box.scrollHeight;
+}
+
+$("sendForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ if (!currentUser || !currentChatId) return;
+
+ const body = $("messageInput").value.trim();
+ if (!body) return;
+
+ const chatId = currentChatId;
+ $("sendButton").disabled = true;
+
+ try {
+  const { error } = await supabase
+   .from("messages")
+   .insert({
+    chat_id:chatId,
+    sender_id:currentUser.id,
+    body
+   });
+
+  if (error) throw error;
+
+  $("messageInput").value = "";
+  await loadMessages();
+ } catch (error) {
+  $("chatStatus").textContent = "Send error: " + error.message;
+ } finally {
+  $("sendButton").disabled = false;
+ }
+});
+
+async function showApp(user) {
+ currentUser = user;
+ $("authArea").style.display = "none";
+ $("appArea").style.display = "block";
+ $("loggedUser").textContent = "Signed in as " + user.email;
+
+ await saveProfile(user);
+ await loadChats();
+}
+
+async function showLogin() {
+ currentUser = null;
+ currentChatId = null;
+
+ if (realtimeChannel) {
+  await supabase.removeChannel(realtimeChannel);
+  realtimeChannel = null;
+ }
+
+ $("authArea").style.display = "block";
+ $("appArea").style.display = "none";
+ $("chatBox").replaceChildren();
+ $("messageInput").disabled = true;
+ $("sendButton").disabled = true;
+}
+
+$("logoutButton").addEventListener("click", async () => {
+ const { error } = await supabase.auth.signOut();
+ if (error) showChatMessage(error.message);
+});
+
+supabase.auth.onAuthStateChange((event, session) => {
+ setTimeout(async () => {
+  if (session?.user) {
+   await showApp(session.user);
+  } else {
+   await showLogin();
+  }
+ }, 0);
+});
+
+const { data:{ session }, error:sessionError } =
+ await supabase.auth.getSession();
+
+if (sessionError) {
+ showAuthMessage(sessionError.message);
+} else if (session?.user) {
+ await showApp(session.user);
+}
+</script>
 </body>
 </html>
