@@ -259,13 +259,10 @@
     authForm.addEventListener("submit", async event => {
       event.preventDefault();
 
-      const email = document
-        .getElementById("email")
+      const email = document.getElementById("email")
         .value.trim().toLowerCase();
 
-      const password = document
-        .getElementById("password")
-        .value;
+      const password = document.getElementById("password").value;
 
       submitButton.disabled = true;
       showMessage("Please wait...");
@@ -278,23 +275,15 @@
             password
           );
 
-          await setDoc(
-            doc(db, "users", result.user.uid),
-            {
-              email: result.user.email.toLowerCase(),
-              createdAt: serverTimestamp()
-            }
-          );
+          await setDoc(doc(db, "users", result.user.uid), {
+            email: result.user.email.toLowerCase(),
+            createdAt: serverTimestamp()
+          });
 
           showMessage("Account created successfully.");
 
         } else {
-          await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-          );
-
+          await signInWithEmailAndPassword(auth, email, password);
           showMessage("Login successful.");
         }
 
@@ -307,8 +296,7 @@
       }
     });
 
-    document
-      .getElementById("logoutButton")
+    document.getElementById("logoutButton")
       .addEventListener("click", async () => {
         try {
           await signOut(auth);
